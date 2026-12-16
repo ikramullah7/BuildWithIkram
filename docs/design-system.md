@@ -8,6 +8,8 @@ Manrope variable is bundled locally: its open forms, clear lowercase shapes and 
 
 The wordmark is BuildWithIkram without a trailing full stop. Its brand mark uses the owner-selected AI core with a white check mark, blue-to-indigo centre and blue connection pins, with matching geometry in the header, footer, favicon and social image. Keep it distinct from the supporting AI chip icon.
 
+Write in Ikram’s first-person voice using specific tasks and examples. Keep AI and RaaS prominent, but avoid em dashes, repetitive slogans, vague quality adjectives and repeated caveats. Describe what will happen rather than inventing past achievements.
+
 ## Tokens and components
 
 Primary tokens in `src/app/globals.css`: paper `#fafaf7`, ink `#202c3b`, blue `#2656bb`, muted `#606b78`, line `#dfe3e5`, pale blue `#edf2fa`, default radius 14px. Components use a bounded 1248px container with responsive gutters. Headings use fluid sizes with tighter tracking; body copy has generous line height. The hero, editorial section rows and illustrated workbench create variety without repeated generic card grids.
