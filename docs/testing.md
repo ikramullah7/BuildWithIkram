@@ -32,6 +32,11 @@ With the static server running, `npm run qa:mcp` connects to the project-configu
 
 ## Latest observed results — 19 October 2026
 
+Copy review replaced repeated slogans, vague qualifiers and formal sales wording with task descriptions and first-person explanations. AI and RaaS remain in the opening headline. A source scan found no em or en dashes in application text, content records, draft MDX or SVG illustrations. The privacy page now explains confirmed data flows and remains marked under review; legal identity, lawful basis, retention and provider settings still need confirmation.
+
+Lint, strict TypeScript, preview export and all 33 preview tests passed. The final production export excludes drafts and all 30 production tests passed, with three editorial-only tests skipped. Wording assertions were updated to retain the existing journey and pricing-boundary checks. MCP visual review covers the rewritten pages at four widths, including privacy, article and video pages. Generated reports are cleared after review.
+
+
 - Brand refinement: applied the owner-selected option 2: a blue-to-indigo AI core with connection pins and a white check mark; removed the wordmark’s trailing full stop in the header, footer and sharing image; updated the SVG favicon. Build, lint, strict TypeScript and all 30 production tests passed again. Desktop/mobile wordmark screenshots were visually reviewed; four-width layout checks recorded no overflow or browser errors.
 - Opening-view refinement: the headline names AI, automation and Results as a Service; a direct RaaS link, AI chip icon and outcome target make the positioning visible immediately. The hero workflow is explicitly illustrative, and the separate rules-based demonstration remains accurately labelled.
 - Business positioning now focuses on UK businesses, a paid workflow review, a scoped pilot and conditional Results as a Service delivery.
