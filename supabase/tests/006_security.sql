@@ -1,0 +1,13 @@
+begin;
+select plan(7);
+select ok(not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','learning_private') and p.prosecdef and p.proname not like 'pg_%' and not(coalesce(p.proconfig,'{}') @> array['search_path=""'])),'Every platform definer has an empty search_path');
+select ok(not has_table_privilege('authenticated','learning_private.attempt_questions','select'),'Assigned snapshots cannot be read directly');
+select ok(not has_table_privilege('authenticated','learning_private.submitted_answers','insert'),'Learners cannot write trusted correctness');
+select ok(not has_function_privilege('anon','public.submit_attempt(uuid,jsonb)','execute'),'Anonymous cannot submit');
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+select throws_ok($$select public.admin_save_quiz('{"lesson_id":"40000000-0000-0000-0000-000000000001"}')$$,'42501','Administrator permission required','Learner cannot change threshold');
+select throws_ok($$select public.admin_reset_progress('10000000-0000-0000-0000-000000000004','40000000-0000-0000-0000-000000000001','Forged reset',true)$$,'42501','Administrator permission required','Learner cannot reset others');
+update public.courses set status='draft' where id='20000000-0000-0000-0000-000000000001';
+select throws_ok($$select public.start_attempt('40000000-0000-0000-0000-000000000001')$$,'P0001','Lesson is locked or unavailable','Unpublished course blocks direct assessment');
+select * from finish();
+rollback;

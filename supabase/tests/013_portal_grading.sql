@@ -1,0 +1,43 @@
+begin;
+select plan(17);
+-- Included only inside a rolled-back test transaction. Never seed owner content.
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
+create temporary table portal_fixture(course uuid,title uuid);
+insert into portal_fixture(course) values(public.admin_save_course('{"title":"Portal transaction fixture","description":"Synthetic portal test"}'));
+update portal_fixture set title=public.admin_title_save(jsonb_build_object('course_id',course,'title','Portal title','youtube_url','https://youtu.be/abcdefghijk','questions',(select jsonb_agg(jsonb_build_object('prompt','Question '||i,'options',jsonb_build_array('First','Second','Third'),'correct_index',0,'correct_indices',case when i=2 then '[0,2]'::jsonb else '[0]'::jsonb end,'explanation','Explanation '||i) order by i) from generate_series(1,7) i),'challenges',(select jsonb_agg(jsonb_build_object('title','Challenge '||i,'instructions','Instructions '||i,'expected_outcomes','Outcome '||i,'solution','Solution '||i) order by i) from generate_series(1,4) i)));
+select public.admin_title_publish((select title from portal_fixture),true);
+
+select public.admin_portal_publish((select course from portal_fixture),true);
+update learning_private.course_title_questions set correct_indices=array[0,2] where title_id=(select title from portal_fixture);
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+create temporary table grading_attempt as select (public.portal_start_quiz((select title from portal_fixture))->>'id')::uuid id;
+create temporary table grading_answers as select jsonb_object_agg(q.id,to_jsonb(q.correct_option_ids)) data from learning_private.portal_questions q where attempt_id=(select id from grading_attempt);
+create temporary table wrong_question as select id from learning_private.portal_questions where attempt_id=(select id from grading_attempt) order by position limit 1;
+select throws_ok($$select public.portal_reveal_answer((select id from wrong_question))$$,'P0001','Only incorrect submitted questions can be revealed','Open quiz cannot reveal answers');
+select throws_ok($$select public.portal_submit_quiz((select id from grading_attempt),'{}')$$,'P0001','Answer every question before submitting','Incomplete submission rejected');
+select is((select state from learning_private.portal_attempts where id=(select id from grading_attempt)),'open','Rejected submission leaves attempt open');
+update grading_answers set data=jsonb_set(data,array[(select id::text from wrong_question)],(select to_jsonb(correct_option_ids[1:1]) from learning_private.portal_questions where id=(select id from wrong_question)));
+-- Source edits must not change the assigned keys or explanation.
+update learning_private.course_title_questions set correct_index=1,correct_indices=array[1],explanation='Changed explanation' where title_id=(select title from portal_fixture);
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
+select public.admin_title_save(public.admin_title_detail((select title from portal_fixture)));
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+create temporary table grading_result as select public.portal_submit_quiz((select id from grading_attempt),(select data from grading_answers)) data;
+select is((select data->>'score' from grading_result),'80.00','Partial multi-answer selection is incorrect');
+select is((select data->>'passed' from grading_result),'false','Exactly 80 percent does not pass');
+select is((select data->>'correct_count' from grading_result),'4','Snapshot keys determine marking after source edits');
+select ok(not((select data::text from grading_result) like '%correct_option_ids%'),'Submission response contains no answer keys');
+select ok(not((select data::text from grading_result) like '%Explanation%'),'Submission response contains no explanations');
+select is(jsonb_array_length(public.portal_reveal_answer((select id from wrong_question))->'correct_option_ids'),2,'Explicit reveal returns every correct option');
+select ok(public.portal_reveal_answer((select id from wrong_question))->>'explanation'<>'Changed explanation','Reveal retains original explanation snapshot');
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
+select throws_ok($$select public.portal_reveal_answer((select id from wrong_question))$$,'P0001','This question is not available.','Another learner cannot reveal answers');
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+create temporary table retry_attempt as select (public.portal_start_quiz((select title from portal_fixture),true)->>'id')::uuid id;
+select isnt((select id from retry_attempt),(select id from grading_attempt),'Retry is a distinct attempt');
+select isnt((select array_agg(source_id order by source_position) from learning_private.portal_questions where attempt_id=(select id from retry_attempt)),(select array_agg(source_id order by source_position) from learning_private.portal_questions where attempt_id=(select id from grading_attempt)),'Retry avoids the previous identical set when alternatives exist');
+select is((public.portal_submit_quiz((select id from retry_attempt),(select jsonb_object_agg(q.id,to_jsonb(q.correct_option_ids)) from learning_private.portal_questions q where attempt_id=(select id from retry_attempt)))->>'passed'),'true','All correct answers pass');
+select is(public.portal_submit_quiz((select id from retry_attempt),'{}')->>'score','100.00','Repeated submission returns the stored result');
+select is(learning_private.portal_progress(auth.uid(),(select title from portal_fixture))->>'best_score','100.00','Best result is retained across retries');
+select isnt((select array_agg(prompt order by prompt) from learning_private.portal_questions where attempt_id=(select id from retry_attempt)),(select array_agg(prompt order by prompt) from learning_private.portal_questions where attempt_id=(select id from grading_attempt)),'Retry avoids identical question content after admin replaces question IDs');
+select * from finish();rollback;

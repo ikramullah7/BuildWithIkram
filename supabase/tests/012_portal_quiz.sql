@@ -1,0 +1,36 @@
+begin;
+select plan(16);
+-- Included only inside a rolled-back test transaction. Never seed owner content.
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
+create temporary table portal_fixture(course uuid,title uuid);
+insert into portal_fixture(course) values(public.admin_save_course('{"title":"Portal transaction fixture","description":"Synthetic portal test"}'));
+update portal_fixture set title=public.admin_title_save(jsonb_build_object('course_id',course,'title','Portal title','youtube_url','https://youtu.be/abcdefghijk','questions',(select jsonb_agg(jsonb_build_object('prompt','Question '||i,'options',jsonb_build_array('First','Second','Third'),'correct_index',0,'correct_indices',case when i=2 then '[0,2]'::jsonb else '[0]'::jsonb end,'explanation','Explanation '||i) order by i) from generate_series(1,7) i),'challenges',(select jsonb_agg(jsonb_build_object('title','Challenge '||i,'instructions','Instructions '||i,'expected_outcomes','Outcome '||i,'solution','Solution '||i) order by i) from generate_series(1,4) i)));
+select public.admin_title_publish((select title from portal_fixture),true);
+
+select public.admin_portal_publish((select course from portal_fixture),true);
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+create temporary table attempt_fixture as select public.portal_start_quiz((select title from portal_fixture)) data;
+select is((select (data->>'question_count')::integer from attempt_fixture),5,'Seven-question bank assigns five');
+select is(public.portal_start_quiz((select title from portal_fixture))->>'id',(select data->>'id' from attempt_fixture),'Repeated starts resume one open attempt');
+select is((select count(*) from learning_private.portal_questions where attempt_id=(select (data->>'id')::uuid from attempt_fixture)),5::bigint,'Snapshots persist all assignments');
+select ok(not (public.portal_attempt((select (data->>'id')::uuid from attempt_fixture))::text like '%Explanation%'),'Open response excludes explanations');
+select ok(not (public.portal_attempt((select (data->>'id')::uuid from attempt_fixture))::text like '%correct_option%'),'Open response excludes keys');
+select is((select count(*)=count(distinct source_id) from learning_private.portal_questions where attempt_id=(select (data->>'id')::uuid from attempt_fixture)),true,'No duplicate questions');
+select is((select array_agg(source_position order by position)=array_agg(source_position order by source_position) from learning_private.portal_questions where attempt_id=(select (data->>'id')::uuid from attempt_fixture)),true,'Question order follows difficulty order');
+create temporary table selected_fixture as select jsonb_build_object(q.id,jsonb_build_array(q.options#>>'{0,id}')) data from learning_private.portal_questions q where attempt_id=(select (data->>'id')::uuid from attempt_fixture) order by position limit 1;
+select is(public.portal_save_answers((select (data->>'id')::uuid from attempt_fixture),(select data from selected_fixture)),true,'Partial answers save');
+select is((select answers from learning_private.portal_attempts where id=(select (data->>'id')::uuid from attempt_fixture)),(select data from selected_fixture),'Answers remain on server');
+select throws_ok($$select public.portal_save_answers((select (data->>'id')::uuid from attempt_fixture),'{"unknown":[]}')$$,'P0001','Answer does not belong to this quiz','Foreign question rejected');
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
+select throws_ok($$select public.portal_attempt((select (data->>'id')::uuid from attempt_fixture))$$,'P0001','This quiz attempt is not available.','Another learner cannot read attempt');
+select throws_ok($$select public.portal_save_answers((select (data->>'id')::uuid from attempt_fixture),'{}')$$,'P0001','This quiz attempt is not available.','Another learner cannot change answers');
+select ok(not has_function_privilege('anon','public.portal_start_quiz(uuid,boolean)','EXECUTE'),'Anonymous attempt creation denied');
+delete from learning_private.course_title_questions where title_id=(select title from portal_fixture) and position>=2;
+select is((public.portal_start_quiz((select title from portal_fixture))->>'question_count')::integer,2,'Two-question bank uses bounded small-bank fallback');
+delete from learning_private.course_title_questions where title_id=(select title from portal_fixture) and position>=1;
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000004',true);
+select is((public.portal_start_quiz((select title from portal_fixture))->>'question_count')::integer,1,'One-question bank assigns its only question');
+delete from learning_private.course_title_questions where title_id=(select title from portal_fixture);
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
+select throws_ok($$select public.portal_start_quiz((select title from portal_fixture))$$,'P0001','This title has no quiz questions yet','Empty banks have a clear refusal');
+select * from finish();rollback;

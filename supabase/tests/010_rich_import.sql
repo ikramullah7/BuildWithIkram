@@ -1,0 +1,15 @@
+begin;
+select plan(8);
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
+create temporary table rich_payload as select jsonb_build_object('course_id',public.admin_save_course('{"title":"Rich import transaction fixture","description":"Synthetic"}'),'title','Rich title','youtube_url','https://youtu.be/abcdefghijk','questions','[{"prompt":"Select all that apply.","options":["A","B","C"],"correct_index":0,"correct_indices":[0,2],"explanation":"Both are correct."}]'::jsonb,'challenges','[{"title":"Task","instructions":"Scenario and requirements","solution":"Do it."}]'::jsonb) data;
+create temporary table rich_title as select public.admin_title_save(data) id from rich_payload;
+select is(public.admin_title_detail((select id from rich_title))#>'{questions,0,correct_indices}','[0,2]'::jsonb,'Multiple correct answers persist');
+select is(public.admin_title_detail((select id from rich_title))#>>'{questions,0,explanation}','Both are correct.','Explanation persists');
+select is(public.admin_title_detail((select id from rich_title))#>>'{challenges,0,instructions}','Scenario and requirements','Challenge instructions persist');
+select throws_ok($$select public.admin_title_save(jsonb_set(data,'{questions,0,correct_indices}','[0,0]')) from rich_payload$$,'P0001','Duplicate correct answers','Duplicate answer keys rejected');
+select throws_ok($$select public.admin_title_save(jsonb_set(data,'{questions,0,correct_indices}','[0,7]')) from rich_payload$$,'P0001','Correct answers must match available options and first correct_index','Out-of-range keys rejected');
+select throws_ok($$select public.admin_title_save(jsonb_set(data,'{questions,0,explanation}','12')) from rich_payload$$,'P0001','Explanation must be text of at most 10000 characters','Non-text explanation rejected');
+select throws_ok($$select public.admin_title_save(jsonb_set(data,'{challenges,0,instructions}','12')) from rich_payload$$,'P0001','Challenge instructions must be text of at most 100000 characters','Non-text instructions rejected');
+select lives_ok($$select public.admin_title_save(jsonb_set(data,'{questions}', '[{"prompt":"Legacy","options":["A","B"],"correct_index":1}]')) from rich_payload$$,'Existing single-answer payloads remain valid');
+select * from finish();
+rollback;

@@ -1,6 +1,6 @@
 # BuildWithIkram
 
-A business and technology website built with Next.js App Router, strict TypeScript, Tailwind CSS and repository-authored MDX. Hosted on Cloudflare Pages at https://buildwithikram.pages.dev. The site exports static files with no project database or server backend; Web3Forms delivers contact enquiries.
+A practical learning platform and technology website built with Next.js App Router, strict TypeScript, Tailwind CSS and repository-authored MDX. The public site is hosted on Cloudflare Pages at https://buildwithikram.pages.dev. The application retains static export; Supabase Auth and PostgreSQL provide learning accounts, trusted assessments and saved progress. Web3Forms delivers contact enquiries. The learning extension has only been run locally; it has not been deployed.
 
 ## Development
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. To check the deployable output:
+For learning accounts, first follow [local learning setup](docs/learning-local.md). Public pages work without backend configuration. Open http://127.0.0.1:3000. To check the deployable output:
 
 ```sh
 npm run check
@@ -45,5 +45,13 @@ For early sales measurement, keep a separate private record of enquiry source, b
 - [Article and video publishing](docs/blog-publishing.md)
 - [Design system](docs/design-system.md)
 - [Testing](docs/testing.md)
+- [Learning architecture](docs/learning-platform.md)
+- [Data model](docs/learning-data-model.md)
+- [Admin guide](docs/learning-admin.md)
+- [Operations and owner setup](docs/learning-operations.md)
 
 Project instructions and focused skills are in `AGENTS.md` and `.agents/skills/`. Optional Microsoft Playwright MCP configuration is project-local in `.codex/config.toml`.
+
+## Learning platform implementation
+
+The authorised learning-platform extension retains static export and repository MDX. Supabase provides authentication, PostgreSQL and trusted operations. See [architecture and phase gates](docs/learning-platform.md) and [local service setup](docs/learning-local.md). These documents describe implementation decisions; phase results in [testing](docs/testing.md) distinguish implemented and verified behaviour from pending work.

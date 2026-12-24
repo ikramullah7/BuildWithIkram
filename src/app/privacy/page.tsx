@@ -31,9 +31,9 @@ export default function Privacy() {
         </p>
         <h2>Browsing the website</h2>
         <p>
-          The site is hosted on Cloudflare Pages. It has no visitor accounts or
-          analytics scripts. Cloudflare may process technical information, such
-          as IP addresses and request logs, to serve and protect the site.
+          The public site is hosted on Cloudflare Pages and has no analytics
+          scripts. Cloudflare may process technical information, such as IP
+          addresses and request logs, to serve and protect the site.
         </p>
         <p>
           You can read more in{" "}
@@ -41,6 +41,23 @@ export default function Privacy() {
             Cloudflare’s privacy policy
           </a>
           .
+        </p>
+        <h2>Learning accounts and saved progress</h2>
+        <p>
+          When learning accounts are enabled, Supabase Auth processes your email
+          address, password and session information. The learning database
+          stores your enrolments, practical confirmations, quiz questions and
+          answers, results and lesson completions. Authorised administrators can
+          review learning progress and requested resets. Practical confirmations
+          are self-reported.
+        </p>
+        <p>
+          Your browser stores sign-in tokens to keep your session and keeps
+          unfinished quiz choices in tab storage where available. Sign out on
+          shared devices. You can request account deletion from your account
+          screen; an administrator reviews the request before deletion. Backup
+          expiry, retention periods, hosting region and the production email
+          provider still require confirmation before public registration.
         </p>
         <h2>Sending an enquiry</h2>
         <p>

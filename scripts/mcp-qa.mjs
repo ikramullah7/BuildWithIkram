@@ -6,6 +6,8 @@ fs.mkdirSync("artifacts", { recursive: true });
 const baseURL = process.env.QA_BASE_URL || "http://127.0.0.1:3000";
 const routes = [
   ["home", "/"],
+  ["business", "/business/"],
+  ["challenges", "/challenges/"],
   ["services", "/solutions/"],
   ["results", "/results-as-a-service/"],
   ["examples", "/projects/"],

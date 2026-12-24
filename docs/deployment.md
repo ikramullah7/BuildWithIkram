@@ -1,6 +1,6 @@
 # Deployment
 
-The site uses Cloudflare Pages at https://buildwithikram.pages.dev. It is a static Next.js export; no Worker, runtime adapter, database or backend is needed.
+The site uses Cloudflare Pages at https://buildwithikram.pages.dev. It is a static Next.js export; no Next.js runtime adapter or Worker is needed. Learning accounts require the separately configured Supabase backend described in [owner setup](learning-operations.md). No learning-platform deployment has been performed.
 
 ## Cloudflare Pages settings
 
@@ -17,7 +17,7 @@ The site uses Cloudflare Pages at https://buildwithikram.pages.dev. It is a stat
 
 The optional `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` replaces the public key already configured in `src/config/site.ts`. Public environment variables are embedded at build time, so changes require a rebuild.
 
-Before publishing, run `npm ci`, `npm run check`, `npm run build` and `npm test`. Review the diff and owner-approved content. Commit and push only with explicit authorisation; Cloudflare automatically rebuilds a connected production branch after a push.
+Before publishing, run `npm ci` and the local `npm run check:full` workflow (which resets local development data). Review the diff and owner-approved content. Commit and push only with explicit authorisation; Cloudflare automatically rebuilds a connected production branch after a push.
 
 ## Contact delivery
 

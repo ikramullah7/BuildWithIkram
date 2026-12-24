@@ -1,188 +1,198 @@
 import Link from "next/link";
-import { Arrow, ServiceIcon } from "@/components/icons";
-import { Button, Eyebrow, SectionHeading, ContactCTA } from "@/components/ui";
-import { Workflow } from "@/components/workflow";
-import { services, deliverySteps } from "@/lib/services";
+import { Arrow } from "@/components/icons";
+import { Button, Eyebrow, SectionHeading } from "@/components/ui";
+
+import { challenges } from "@/lib/challenges";
+import { videos } from "@/lib/videos";
+import { VideoEmbed } from "@/components/article-tools";
 import { site } from "@/config/site";
 import { metadata as meta } from "@/lib/seo";
 export const metadata = meta(
-  "AI & automation for UK businesses",
+  "Learn, practise and build",
   site.description,
   "/",
 );
+const videoPreviews = [
+  {
+    title: "Get started with Linux",
+    symbol: ">_",
+    preview: "A first look at your Linux workspace",
+    copy: "A planned introduction to the environment you’ll use for practical lessons.",
+  },
+  {
+    title: "Understand the command line",
+    symbol: "~/",
+    preview: "Watch → pause → try it yourself",
+    copy: "A planned walkthrough of moving around folders and reading command output.",
+  },
+  {
+    title: "Think through a small automation",
+    symbol: "↳",
+    preview: "One task · clear steps · a useful check",
+    copy: "A planned look at breaking a repeatable task into steps you can check.",
+  },
+];
 export default function Home() {
   return (
     <>
       <section className="hero container">
         <div className="hero-copy">
-          <Eyebrow>For UK businesses</Eyebrow>
+          <Eyebrow>Build your understanding</Eyebrow>
           <h1>
-            AI &amp; automation.
+            Learn a little.
             <br />
-            <span>Results as a Service.</span>
+            <span>Build something real.</span>
           </h1>
           <p>
-            I’m Ikram. I work with UK businesses to find tasks worth automating.
-            We look at how the work happens today, decide where AI could help,
-            and start with one problem we can measure.
+            I’m Ikram.
+            <br />
+            Follow practical lessons, try the steps on your own computer and
+            check your understanding. Keep your progress and return to the next
+            milestone when you are ready.
           </p>
           <div className="hero-actions">
-            <Button href="/contact/">
-              Discuss your business problem
-              <Arrow />
-            </Button>
-            <Button href="/demonstrations/enquiry-workflow/" secondary>
-              Try a working example
+            <Button href="/learn/">
+              Explore learning
               <Arrow />
             </Button>
           </div>
-          <Link className="hero-raas-link" href="/results-as-a-service/">
-            <ServiceIcon kind="outcome" />
-            <span>What Results as a Service means for your business</span>
-            <Arrow />
-          </Link>
         </div>
-        <Workflow />
+        <div className="learning-cycle" aria-label="How learning works">
+          <p className="eyebrow">One practical step at a time</p>
+          <ol>
+            {[
+              [
+                "01",
+                "Watch and understand",
+                "Start with the video, then use the lesson notes to guide your practice.",
+              ],
+              [
+                "02",
+                "Practise on your computer",
+                "Try the steps and confirm the practical activities yourself.",
+              ],
+              [
+                "03",
+                "Check your understanding and retry",
+                "Answer a quiz, read the feedback and try again if you need to.",
+              ],
+              [
+                "04",
+                "Reach the next milestone",
+                "Complete the requirements to unlock the next lesson.",
+              ],
+            ].map(([number, title, copy]) => (
+              <li key={number}>
+                <span>{number}</span>
+                <div>
+                  <h2>{title}</h2>
+                  <p>{copy}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="learning-cycle-note">
+            Practical activities are self-confirmed. Quizzes check
+            understanding.
+          </p>
+        </div>
       </section>
-      <div className="principles-strip">
+      <section className="section container learning-videos">
+        <SectionHeading
+          label="Watch, then try"
+          title="See a practical lesson take shape"
+          href="/videos/"
+          link="Explore videos"
+        />
+        <p className="learning-section-intro">
+          Start with a video, pause to try the steps, then check what you’ve
+          learnt.
+        </p>
+        <div className="learning-video-grid">
+          {videos.length
+            ? videos.slice(0, 3).map((video) => (
+                <article key={video.id} className="learning-video-card">
+                  <VideoEmbed id={video.id} title={video.title} />
+                  <h3>{video.title}</h3>
+                  <p>{video.description}</p>
+                </article>
+              ))
+            : videoPreviews.map((video) => (
+                <article className="learning-video-card" key={video.title}>
+                  <div className="learning-video-placeholder">
+                    <div className="learning-preview-bar" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                      <span>Lesson preview</span>
+                    </div>
+                    <div className="learning-preview-screen" aria-hidden="true">
+                      <span className="learning-preview-symbol">
+                        {video.symbol}
+                      </span>
+                      <code>{video.preview}</code>
+                    </div>
+                    <span className="learning-preview-caption">
+                      Illustration · Video coming soon
+                    </span>
+                  </div>
+                  <p className="eyebrow">Planned video</p>
+                  <h3>{video.title}</h3>
+                  <p>{video.copy}</p>
+                </article>
+              ))}
+        </div>
+      </section>
+      <section className="section learning-challenges">
         <div className="container">
-          <span>From reviewing the task to running the solution</span>
-          <span>Automation & AI</span>
-          <i />
-          <span>DevOps & MLOps</span>
-          <i />
-          <span>Workflow reviews & implementation</span>
-        </div>
-      </div>
-      <section className="section container">
-        <SectionHeading
-          label="Where I can help"
-          title="Which part of the work slows you down?"
-          href="/solutions/"
-          link="Explore the services"
-        />
-        <div className="problems-grid">
-          {services.map((service) => (
-            <Link
-              className="problem"
-              href={`/solutions/#${service.id}`}
-              key={service.id}
-            >
-              <span className="problem-number">
-                <ServiceIcon kind={service.icon} />
-                <Arrow />
-              </span>
-              <h3>{service.title}</h3>
-              <p>{service.problem}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-      <section className="section proof-section">
-        <div className="container proof-layout">
-          <div>
-            <Eyebrow>Try the demonstration</Eyebrow>
-            <h2>See what happens to an enquiry.</h2>
-            <p className="section-description">
-              Run four sample enquiries through the checks. You’ll see which
-              ones need attention and review a draft response.
-            </p>
-            <Link
-              className="text-link"
-              href="/demonstrations/enquiry-workflow/"
-            >
-              Open the interactive demonstration
-              <Arrow />
-            </Link>
-          </div>
-          <div className="evidence-panel">
-            <span className="pill">Working demonstration · Synthetic data</span>
-            <h3>Check → prepare → review</h3>
-            <ul>
-              <li>Missing information goes to review.</li>
-              <li>Duplicate records are held back.</li>
-              <li>A person approves the next step.</li>
-            </ul>
-            <p>
-              Runs in your browser using sample data, rules and templates. No
-              messages are sent.
-            </p>
-          </div>
-        </div>
-      </section>
-      <section className="section container" id="process">
-        <SectionHeading
-          label="How I work"
-          title="How we get from a problem to a working solution"
-        />
-        <div className="delivery-grid">
-          {deliverySteps.map(([title, copy], i) => (
-            <article key={title}>
-              <span className="step-number">0{i + 1}</span>
-              <h3>{title}</h3>
-              <p>{copy}</p>
-            </article>
-          ))}
-        </div>
-        <div className="offer-note">
-          <strong>Start with a paid workflow review.</strong>
-          <p>
-            I’ll look at the steps, tools and people involved, then recommend
-            what to automate and what to leave alone. You’ll get a plan for the
-            first project. We agree the fee and what’s included before I start.
+          <SectionHeading
+            label="Put it into practice"
+            title="Small challenges. Something to work towards."
+            href="/challenges/"
+            link="View all challenges"
+          />
+          <p className="learning-section-intro">
+            Try a focused task after a lesson. These ten challenge topics are
+            previews; the full briefs are coming soon.
           </p>
-          <Link className="text-link" href="/solutions/#workflow-review">
-            What the review includes
+          <ol className="home-challenge-list">
+            {challenges.map((challenge, index) => (
+              <li key={challenge.slug}>
+                <span className="learning-challenge-number" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div>
+                  <p className="learning-challenge-topic">{challenge.topic}</p>
+                  <h3>
+                    <Link href={`/challenges/#${challenge.slug}`}>
+                      {challenge.title}
+                    </Link>
+                  </h3>
+                </div>
+                <span className="learning-coming-soon">Coming soon</span>
+              </li>
+            ))}
+          </ol>
+          <Link className="text-link" href="/challenges/">
+            See the challenge previews
             <Arrow />
           </Link>
         </div>
       </section>
-      <section className="section results-section">
-        <div className="container proof-layout">
-          <div>
-            <Eyebrow>Results as a Service</Eyebrow>
-            <h2>Pay attention to what actually improves.</h2>
-          </div>
-          <div>
-            <p>
-              For me, Results as a Service starts with a simple question: how
-              will we know this has helped? We agree what counts as a successful
-              result and compare it with how the work happens today.
-            </p>
-            <p>
-              Once the pilot works reliably, we can discuss an ongoing service
-              and how it should be priced. Fees linked to results only make
-              sense when we can both check those results.
-            </p>
-            <Link className="text-link" href="/results-as-a-service/">
-              How results-led delivery works
-              <Arrow />
-            </Link>
-          </div>
-        </div>
-      </section>
-      <section className="section container about-home">
+      <section className="section container learning-next-step">
         <div>
-          <Eyebrow>About me</Eyebrow>
-          <h2>Work directly with Ikram.</h2>
-        </div>
-        <div>
+          <Eyebrow>Keep learning</Eyebrow>
+          <h2>Start with one lesson.</h2>
           <p>
-            My strengths are DevOps, MLOps, automation and AI. I’ll ask you to
-            walk me through the task, including the parts that go wrong. That
-            helps me work out where technology could make a difference.
+            Follow the instructions, practise at your own pace and check your
+            understanding before moving on.
           </p>
-          <p>
-            I’m starting with UK businesses. The first conversation is about
-            your work and whether I can help.
-          </p>
-          <Link className="text-link" href="/about/">
-            Meet Ikram
-            <Arrow />
-          </Link>
         </div>
+        <Button href="/learn/">
+          Find a lesson
+          <Arrow />
+        </Button>
       </section>
-      <ContactCTA />
     </>
   );
 }

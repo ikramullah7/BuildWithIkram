@@ -5,6 +5,8 @@ if (process.env.CF_PAGES && process.env.CONTENT_PREVIEW === "true")
   );
 const config: NextConfig = {
   output: "export",
+  // Local setup uses this loopback alias as well as Next.js's default localhost.
+  allowedDevOrigins: ["127.0.0.1"],
   trailingSlash: true,
   images: { unoptimized: true },
   poweredByHeader: false,

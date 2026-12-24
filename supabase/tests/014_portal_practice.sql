@@ -1,0 +1,33 @@
+begin;
+select plan(15);
+-- Included only inside a rolled-back test transaction. Never seed owner content.
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
+create temporary table portal_fixture(course uuid,title uuid);
+insert into portal_fixture(course) values(public.admin_save_course('{"title":"Portal transaction fixture","description":"Synthetic portal test"}'));
+update portal_fixture set title=public.admin_title_save(jsonb_build_object('course_id',course,'title','Portal title','youtube_url','https://youtu.be/abcdefghijk','questions',(select jsonb_agg(jsonb_build_object('prompt','Question '||i,'options',jsonb_build_array('First','Second','Third'),'correct_index',0,'correct_indices',case when i=2 then '[0,2]'::jsonb else '[0]'::jsonb end,'explanation','Explanation '||i) order by i) from generate_series(1,7) i),'challenges',(select jsonb_agg(jsonb_build_object('title','Challenge '||i,'instructions','Instructions '||i,'expected_outcomes','Outcome '||i,'solution','Solution '||i) order by i) from generate_series(1,4) i)));
+select public.admin_title_publish((select title from portal_fixture),true);
+
+select public.admin_portal_publish((select course from portal_fixture),true);
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+create temporary table practice_fixture as select public.portal_start_practice((select title from portal_fixture)) data;
+select ok((select jsonb_array_length(data->'challenges') between 3 and 4 from practice_fixture),'Assigns three or four challenges');
+select is(public.portal_start_practice((select title from portal_fixture))->>'id',(select data->>'id' from practice_fixture),'Assignment survives repeated starts');
+select is((select count(*)=count(distinct source_id) from learning_private.portal_challenges where assignment_id=(select (data->>'id')::uuid from practice_fixture)),true,'No duplicate assigned challenges');
+select ok(not exists(select 1 from jsonb_array_elements((select data->'challenges' from practice_fixture)) c where c ? 'solution'),'Assignment response contains no solutions');
+create temporary table first_challenge as select (data#>>'{challenges,0,id}')::uuid id from practice_fixture;
+select throws_ok($$select public.portal_reveal_solution((select id from first_challenge))$$,'P0001','Record challenge completion before revealing the solution','Cannot reveal before completion');
+select lives_ok($$select public.portal_complete_challenge((select id from first_challenge),true)$$,'Completion can be recorded');
+select lives_ok($$select public.portal_complete_challenge((select id from first_challenge),true)$$,'Repeated completion is idempotent');
+select is(learning_private.portal_progress(auth.uid(),(select title from portal_fixture))->>'completed_challenges','1','Completion is not duplicated');
+update learning_private.course_title_challenges set solution='Changed solution' where title_id=(select title from portal_fixture);
+select ok(public.portal_reveal_solution((select id from first_challenge))<>'Changed solution','Reveal uses original solution snapshot');
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
+select throws_ok($$select public.portal_practice((select (data->>'id')::uuid from practice_fixture))$$,'P0001','This practical assignment is not available.','Another learner cannot read assignment');
+select throws_ok($$select public.portal_complete_challenge((select id from first_challenge),true)$$,'P0001','This challenge is not available.','Another learner cannot complete assignment');
+select throws_ok($$select public.portal_reveal_solution((select id from first_challenge))$$,'P0001','This challenge is not available.','Another learner cannot reveal solution');
+delete from learning_private.course_title_challenges where title_id=(select title from portal_fixture) and position>=2;
+select is(jsonb_array_length(public.portal_start_practice((select title from portal_fixture))->'challenges'),2,'Small bank assigns all available challenges');
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+select lives_ok($$select public.portal_complete_challenge((select id from first_challenge),false)$$,'Completion can be corrected');
+select throws_ok($$select public.portal_reveal_solution((select id from first_challenge))$$,'P0001','Record challenge completion before revealing the solution','Unmarked challenge cannot reveal again');
+select * from finish();rollback;
