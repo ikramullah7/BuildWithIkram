@@ -39,6 +39,8 @@ For a custom domain, add it in Pages → Custom domains, follow the DNS instruct
 
 **`npm ci` says the lockfile is out of sync:** regenerate it with `npm install` using the deployment npm version, review the changes and verify a clean install. Keep `package.json` and `package-lock.json` together. Do not delete the lockfile to bypass the error.
 
+**Missing `@emnapi/core` or `@emnapi/runtime` under npm 10:** npm 11 may accept a lockfile that npm 10 rejects. Regenerate with the failing deployment npm version (`npx --yes --package=npm@10.9.9 npm install --package-lock-only --ignore-scripts`), review it and test a clean `npm ci` with that same npm version. The quality workflow includes an npm 10 compatibility check before its normal installation. Commit the repaired lockfile before retrying Cloudflare; retrying the same commit will retain the error.
+
 **Wrangler looks for `.next/standalone`:** this is a server/Worker deployment path. Use Cloudflare Pages and the `out` directory; preserve `output: 'export'`.
 
 References: [Cloudflare static Next.js deployment](https://developers.cloudflare.com/pages/framework-guides/nextjs/deploy-a-static-nextjs-site/), [Web3Forms integration](https://docs.web3forms.com/getting-started/examples/ajax-contact-form-using-javascript), [Web3Forms troubleshooting](https://docs.web3forms.com/getting-started/troubleshooting).

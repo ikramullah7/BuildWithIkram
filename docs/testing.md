@@ -382,3 +382,13 @@ Independent review caught contradictory error feedback when a failed revocation 
 MCP captured signed-in and signed-out menus at 375, 768, 1280 and 1440 pixels. Signed-in screens had zero axe violations, no horizontal overflow and no page errors; signed-out axe/overflow checks passed in regression tests. Inspected mobile signed-in and desktop signed-out captures. Only synthetic local accounts were used; no owner course/title content or publication state was changed.
 
 Final gate passed: all 95 production browser tests (three deliberate editorial-only skips), four development-host sign-in/admin checks and three separate editorial-preview checks. Production was rebuilt after preview with drafts excluded; client secret scan and `git diff --check` passed. Independent review has no outstanding finding. Temporary QA server was stopped; owner development server and local services remain available. No deployment or remote push occurred.
+
+## Cloudflare npm 10 clean-install lockfile repair
+
+Reproduced the owner’s exact `EUSAGE` error using npm 10.9.9 against the committed lockfile: missing top-level `@emnapi/runtime@1.11.3` and `@emnapi/core@1.11.3` package records. An isolated npm 11 package-lock-only regeneration did not add them; npm 10 regeneration did. Preserved only those two generated records in the final diff, keeping every existing dependency version and metadata record unchanged. A real npm 10.9.9 clean installation succeeded with 740 packages in an isolated directory, leaving the owner’s working node_modules untouched.
+
+Added a pre-install CI npm 10.9.9 dry-run compatibility check and documented the failure/recovery. Verified that this exact check rejects the original lockfile and accepts the repaired one. Independent review found no blocker. `npm run check` and production `npm run build` passed, with draft routes excluded; full browser regression follows. No remote push, Cloudflare retry or deployment has been performed.
+
+Repeated the real clean install using both exact logged deployment versions, Node 22.23.4 and npm 10.9.9: 740 packages installed successfully. The remaining package warning is an existing ESLint deprecation, not an installation failure.
+
+Final application regression passed all 95 production browser tests (three deliberate preview-only skips). Source check, production build and diff whitespace checks passed. No source dependency versions, runtime application behaviour, owner data or production infrastructure were changed.
