@@ -6,18 +6,26 @@ test("business journey explains the paid review and results boundaries", async (
 }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "AI & automation.",
-  );
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Results as a Service.",
-  );
-  await expect(page.locator(".hero-raas-link")).toHaveAttribute(
-    "href",
-    "/results-as-a-service/",
+    "Learn a little.",
   );
   await page
-    .locator(".hero-actions")
-    .getByRole("link", { name: "Discuss your business problem" })
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Business", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/business\/$/);
+  await expect(
+    page.getByRole("heading", {
+      name: "Which part of the work slows you down?",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "Explore the services", exact: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/solutions\/$/);
+  await page
+    .getByRole("link", { name: "Discuss a workflow review", exact: true })
     .click();
   await expect(page).toHaveURL(/\/contact\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(

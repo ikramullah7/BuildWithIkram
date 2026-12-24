@@ -1,6 +1,6 @@
 # Deployment
 
-The site uses Cloudflare Pages at https://buildwithikram.pages.dev. It is a static Next.js export; no Worker, runtime adapter, database or backend is needed.
+The site uses Cloudflare Pages at https://buildwithikram.pages.dev. It is a static Next.js export; no Next.js runtime adapter or Worker is needed. Learning accounts require the separately configured Supabase backend described in [owner setup](learning-operations.md). No learning-platform deployment has been performed.
 
 ## Cloudflare Pages settings
 
@@ -17,7 +17,7 @@ The site uses Cloudflare Pages at https://buildwithikram.pages.dev. It is a stat
 
 The optional `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` replaces the public key already configured in `src/config/site.ts`. Public environment variables are embedded at build time, so changes require a rebuild.
 
-Before publishing, run `npm ci`, `npm run check`, `npm run build` and `npm test`. Review the diff and owner-approved content. Commit and push only with explicit authorisation; Cloudflare automatically rebuilds a connected production branch after a push.
+Before publishing, run `npm ci` and the local `npm run check:full` workflow (which resets local development data). Review the diff and owner-approved content. Commit and push only with explicit authorisation; Cloudflare automatically rebuilds a connected production branch after a push.
 
 ## Contact delivery
 
@@ -38,6 +38,8 @@ For a custom domain, add it in Pages → Custom domains, follow the DNS instruct
 ## Troubleshooting
 
 **`npm ci` says the lockfile is out of sync:** regenerate it with `npm install` using the deployment npm version, review the changes and verify a clean install. Keep `package.json` and `package-lock.json` together. Do not delete the lockfile to bypass the error.
+
+**Missing `@emnapi/core` or `@emnapi/runtime` under npm 10:** npm 11 may accept a lockfile that npm 10 rejects. Regenerate with the failing deployment npm version (`npx --yes --package=npm@10.9.9 npm install --package-lock-only --ignore-scripts`), review it and test a clean `npm ci` with that same npm version. The quality workflow includes an npm 10 compatibility check before its normal installation. Commit the repaired lockfile before retrying Cloudflare; retrying the same commit will retain the error.
 
 **Wrangler looks for `.next/standalone`:** this is a server/Worker deployment path. Use Cloudflare Pages and the `out` directory; preserve `output: 'export'`.
 

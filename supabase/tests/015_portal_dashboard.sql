@@ -1,0 +1,33 @@
+begin;
+select plan(11);
+-- Included only inside a rolled-back test transaction. Never seed owner content.
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
+create temporary table portal_fixture(course uuid,title uuid);
+insert into portal_fixture(course) values(public.admin_save_course('{"title":"Portal transaction fixture","description":"Synthetic portal test"}'));
+update portal_fixture set title=public.admin_title_save(jsonb_build_object('course_id',course,'title','Portal title','youtube_url','https://youtu.be/abcdefghijk','questions',(select jsonb_agg(jsonb_build_object('prompt','Question '||i,'options',jsonb_build_array('First','Second','Third'),'correct_index',0,'correct_indices',case when i=2 then '[0,2]'::jsonb else '[0]'::jsonb end,'explanation','Explanation '||i) order by i) from generate_series(1,7) i),'challenges',(select jsonb_agg(jsonb_build_object('title','Challenge '||i,'instructions','Instructions '||i,'expected_outcomes','Outcome '||i,'solution','Solution '||i) order by i) from generate_series(1,4) i)));
+select public.admin_title_publish((select title from portal_fixture),true);
+
+select public.admin_portal_publish((select course from portal_fixture),true);
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+select public.portal_title((select title from portal_fixture));
+create temporary table dashboard_quiz as select (public.portal_start_quiz((select title from portal_fixture))->>'id')::uuid id;
+select public.portal_submit_quiz((select id from dashboard_quiz),(select jsonb_object_agg(id,to_jsonb(correct_option_ids)) from learning_private.portal_questions where attempt_id=(select id from dashboard_quiz)));
+select is(learning_private.portal_progress(auth.uid(),(select title from portal_fixture))->>'quiz_completed','true','Passing quiz is recorded');
+select is(learning_private.portal_progress(auth.uid(),(select title from portal_fixture))->>'title_completed','false','Quiz alone does not complete title');
+create temporary table dashboard_practice as select public.portal_start_practice((select title from portal_fixture)) data;
+select public.portal_complete_challenge((select (data#>>'{challenges,0,id}')::uuid from dashboard_practice),true);
+select is(learning_private.portal_progress(auth.uid(),(select title from portal_fixture))->>'completed_challenges','1','Partial practical progress is retained');
+select ok((learning_private.portal_progress(auth.uid(),(select title from portal_fixture))->>'practical_percentage')::numeric between 25 and 34,'Percentage uses assigned challenge denominator');
+do $$ declare c record;begin for c in select id from learning_private.portal_challenges where assignment_id=(select (data->>'id')::uuid from dashboard_practice) loop perform public.portal_complete_challenge(c.id,true);end loop;end $$;
+select is(learning_private.portal_progress(auth.uid(),(select title from portal_fixture))->>'title_completed','true','Quiz plus all assigned challenges completes title');
+select is((select c->>'percentage' from jsonb_array_elements(public.portal_dashboard()->'courses') c where c->>'id'=(select course::text from portal_fixture)),'100.00','Course reflects title completion');
+select ok(learning_private.portal_progress(auth.uid(),(select title from portal_fixture))->>'best_score_at' is not null,'Best score has a saved date');
+select ok(not(public.portal_dashboard()::text like '%correct_option_ids%'),'Dashboard contains no keys');
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
+select ok(not exists(select 1 from jsonb_array_elements(public.portal_dashboard()->'courses') c where c->>'id'=(select course::text from portal_fixture)),'Other learner cannot see this course progress');
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
+select public.admin_portal_publish((select course from portal_fixture),false);
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+select ok(not exists(select 1 from jsonb_array_elements(public.portal_dashboard()->'courses') c where c->>'id'=(select course::text from portal_fixture)),'Unpublished courses disappear from available dashboard');
+select is(learning_private.portal_progress(auth.uid(),(select title from portal_fixture))->>'best_score','100.00','Historical best score survives unpublishing');
+select * from finish();rollback;

@@ -7,6 +7,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   if (preview || !configuredDomain) return [];
   return [
     "",
+    "learn/",
+    "challenges/",
+    "business/",
     "solutions/",
     "results-as-a-service/",
     "demonstrations/enquiry-workflow/",

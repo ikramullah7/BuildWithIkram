@@ -1,0 +1,32 @@
+begin;
+select plan(17);
+-- Included only inside a rolled-back test transaction. Never seed owner content.
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
+create temporary table portal_fixture(course uuid,title uuid);
+insert into portal_fixture(course) values(public.admin_save_course('{"title":"Portal transaction fixture","description":"Synthetic portal test"}'));
+update portal_fixture set title=public.admin_title_save(jsonb_build_object('course_id',course,'title','Portal title','youtube_url','https://youtu.be/abcdefghijk','questions',(select jsonb_agg(jsonb_build_object('prompt','Question '||i,'options',jsonb_build_array('First','Second','Third'),'correct_index',0,'correct_indices',case when i=2 then '[0,2]'::jsonb else '[0]'::jsonb end,'explanation','Explanation '||i) order by i) from generate_series(1,7) i),'challenges',(select jsonb_agg(jsonb_build_object('title','Challenge '||i,'instructions','Instructions '||i,'expected_outcomes','Outcome '||i,'solution','Solution '||i) order by i) from generate_series(1,4) i)));
+select public.admin_title_publish((select title from portal_fixture),true);
+
+select throws_ok($$select public.admin_portal_publish((select course from portal_fixture),null)$$,'P0001','Choose a publication state','Publication is explicit');
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+select throws_ok($$select public.portal_course((select course from portal_fixture))$$,'P0001','This course is not available.','Drafts are hidden');
+select throws_ok($$select public.admin_portal_publish((select course from portal_fixture),true)$$,'42501','Administrator permission required','Learners cannot publish');
+select ok(not has_table_privilege('authenticated','learning_private.portal_questions','SELECT'),'No direct snapshot/key access');
+select ok(not has_function_privilege('authenticated','learning_private.portal_progress(uuid,uuid)','EXECUTE'),'Internal progress helper is private');
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
+select lives_ok($$select public.admin_portal_publish((select course from portal_fixture),true)$$,'Ready title course can publish without legacy lessons');
+select throws_ok($$select public.admin_title_save(jsonb_set(public.admin_title_detail((select title from portal_fixture)),'{challenges,0,instructions}','""'))$$,'P0001','Every title needs questions and practical challenges with learner instructions before publishing','Published title edits preserve readiness');
+select throws_ok($$select public.admin_title_delete((select title from portal_fixture))$$,'P0001','Add a course description and at least one saved title before publishing','Cannot remove final title from published course');
+select lives_ok($$select public.admin_publish('course',(select course from portal_fixture),true)$$,'Legacy publication validates new title courses');
+select set_config('request.jwt.claim.sub','',true);
+select is(public.portal_course((select course from portal_fixture))->>'mode','titles','Anonymous published course metadata is available');
+select ok(not (public.portal_course((select course from portal_fixture))::text like '%Explanation%'),'Course metadata contains no explanations');
+select throws_ok($$select public.portal_title((select title from portal_fixture))$$,'42501','Sign in to continue learning.','Title progress requires sign-in');
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+select is(public.portal_title((select title from portal_fixture))->>'question_count','7','Title reads real bank count');
+select is(public.portal_title((select title from portal_fixture))#>>'{progress,title_completed}','false','Untouched title is incomplete');
+select is((select count(*) from learning_private.portal_visits where user_id=auth.uid() and title_id=(select title from portal_fixture)),1::bigint,'Repeated title reads do not duplicate progress');
+select throws_ok($$select public.admin_title_detail((select title from portal_fixture))$$,'42501','Administrator permission required','Authoring answer material remains admin only');
+select ok(not(public.portal_title((select title from portal_fixture))::text like '%Solution%'),'Title response contains no hidden solutions');
+select * from finish();
+rollback;

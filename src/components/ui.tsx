@@ -167,9 +167,9 @@ export function Footer() {
             <span>BuildWithIkram</span>
           </Link>
           <p>
-            Practical AI & automation.
+            Practical learning.
             <br />
-            Built around your business.
+            AI & automation services.
           </p>
           <nav className="footer-socials" aria-label="Social links">
             {site.socials.linkedin && (
@@ -182,6 +182,9 @@ export function Footer() {
         <div className="footer-links">
           <div>
             <span>Explore</span>
+            <Link href="/learn/">Learn</Link>
+            <Link href="/challenges/">Challenges</Link>
+            <Link href="/business/">Business</Link>
             <Link href="/solutions/">Services</Link>
             <Link href="/results-as-a-service/">Results as a Service</Link>
             <Link href="/projects/">Examples & concepts</Link>

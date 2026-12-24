@@ -2,7 +2,7 @@
 export const site = {
   name: "BuildWithIkram",
   description:
-    "AI and automation for UK businesses. Work with Ikram to review a task, plan an automation project and test whether it improves the way your business works.",
+    "Practical learning with Ikram: follow lessons, practise and check your understanding. AI and automation services remain available for UK businesses.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://buildwithikram.pages.dev",
   email: "ikramullah@gmx.co.uk",
   // Web3Forms form keys are public identifiers designed for browser submissions.

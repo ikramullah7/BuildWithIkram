@@ -5,6 +5,9 @@ import { absolute } from "../src/config/site";
 const preview = process.env.CONTENT_PREVIEW === "true";
 const routes = [
   "/",
+  "/learn/",
+  "/business/",
+  "/challenges/",
   "/solutions/",
   "/results-as-a-service/",
   "/demonstrations/enquiry-workflow/",
@@ -105,7 +108,7 @@ test("mobile navigation, keyboard and escape", async ({ page }) => {
   await page.getByRole("button", { name: "Open navigation" }).click();
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Examples", exact: true })
+    .getByRole("link", { name: "Projects", exact: true })
     .click();
   await expect(page).toHaveURL(/\/projects\/$/);
   await expect(
@@ -157,11 +160,12 @@ test("confirmed contact, social and YouTube destinations", async ({ page }) => {
       footer.getByRole("link", { name, exact: true }),
     ).toHaveAttribute("href", href);
   }
-  await page.goto("/");
+  await page.goto("/business/");
   await expect(
-    page
-      .locator(".hero-actions")
-      .getByRole("link", { name: "Discuss your business problem" }),
+    page.getByRole("main").getByRole("link", {
+      name: "Discuss your business problem",
+      exact: true,
+    }),
   ).toHaveAttribute("href", "/contact/");
   await page.goto("/videos/");
   await expect(

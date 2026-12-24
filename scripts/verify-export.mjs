@@ -35,6 +35,15 @@ if (process.env.CONTENT_PREVIEW !== "true") {
 }
 for (const route of [
   "",
+  "learn",
+  "business",
+  "challenges",
+  "learn/course",
+  "learn/lesson",
+  "learn/quiz",
+  "dashboard",
+  "account",
+  "admin",
   "solutions",
   "results-as-a-service",
   "demonstrations/enquiry-workflow",

@@ -13,7 +13,7 @@ const manrope = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "BuildWithIkram: AI & automation for UK businesses",
+    default: "BuildWithIkram: practical learning and technology",
     template: "%s | BuildWithIkram",
   },
   description: site.description,
@@ -34,9 +34,12 @@ export default function RootLayout({
           Skip to content
         </a>
         {preview && (
-          <div className="preview-banner">
+          <aside
+            className="preview-banner"
+            aria-label="Local editorial preview"
+          >
             Editorial preview · Draft content · Not for publication
-          </div>
+          </aside>
         )}
         <Navigation />
         <main id="main">{children}</main>
