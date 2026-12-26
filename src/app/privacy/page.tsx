@@ -80,10 +80,12 @@ export default function Privacy() {
         </p>
         <h2>Videos and external links</h2>
         <p>
-          A YouTube player loads only when you choose to play an embedded video.
-          When videos are listed, their thumbnails may load from YouTube before
-          playback. Links to other websites take you to services with their own
-          privacy practices.
+          Lesson pages load a YouTube player automatically when you open the
+          page, connecting your browser to YouTube before playback. Elsewhere,
+          embedded players load when you choose to load a video. When videos are
+          listed, their thumbnails may load from YouTube before playback. Links
+          to other websites take you to services with their own privacy
+          practices.
         </p>
         <h2>The enquiry demonstration</h2>
         <p>

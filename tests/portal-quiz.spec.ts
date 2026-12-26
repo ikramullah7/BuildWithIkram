@@ -80,7 +80,7 @@ test("failed partial save keeps selections and supports explicit retry", async (
     await expect(page.locator(".portal-question input").first()).toBeChecked();
     await page.unroute("**/rest/v1/rpc/portal_save_answers");
     await page
-      .getByRole("button", { name: "Save answers", exact: true })
+      .getByRole("button", { name: "Retry saving answers", exact: true })
       .click();
     await expect(page.getByRole("status")).toContainText("Answers saved");
     await page.reload();
@@ -175,6 +175,213 @@ test("submission keeps answers hidden until individual reveal and retry creates 
     await expect(page.locator(".portal-question")).toHaveCount(5);
     await expect(page.locator(".portal-question input:checked")).toHaveCount(0);
     await expect(page.locator(".portal-feedback")).toHaveCount(0);
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("quiz submission focuses missing answers and Enter submits instead of only saving", async ({
+  page,
+}) => {
+  const fixture = await portalFixture();
+  try {
+    await signIn(page, "learner-a@example.test");
+    await page.goto(`/learn/title/?id=${fixture.title}`);
+    await page
+      .getByRole("button", { name: "Take the Quiz", exact: true })
+      .click();
+    await expect(page.locator(".portal-question")).toHaveCount(5);
+    await expect(
+      page.getByRole("button", { name: "Save answers", exact: true }),
+    ).toHaveCount(0);
+    await page
+      .getByRole("button", { name: "Submit quiz", exact: true })
+      .click();
+    await expect(page.locator(".portal-question input").first()).toBeFocused();
+    await expect(
+      page.getByText("Choose an answer for this question.", { exact: true }),
+    ).toBeInViewport();
+    for (const question of await page.locator(".portal-question").all()) {
+      await question.getByLabel("Second", { exact: true }).check();
+      await expect(page.getByRole("status")).toContainText("Answers saved");
+    }
+    await page.locator(".portal-question input:checked").last().focus();
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("heading", { name: "Keep practising", exact: true }),
+    ).toBeVisible();
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("Submit quiz waits for the final automatic save and marks exactly once", async ({
+  page,
+}) => {
+  const fixture = await portalFixture();
+  try {
+    await signIn(page, "learner-b@example.test");
+    await page.goto(`/learn/title/?id=${fixture.title}`);
+    await page
+      .getByRole("button", { name: "Take the Quiz", exact: true })
+      .click();
+    await expect(page.locator(".portal-question")).toHaveCount(5);
+    const questions = await page.locator(".portal-question").all();
+    for (const question of questions.slice(0, -1)) {
+      await question.getByLabel("Second", { exact: true }).check();
+      await expect(page.getByRole("status")).toContainText("Answers saved");
+    }
+    let releaseSave!: () => void;
+    const heldSave = new Promise<void>((resolve) => {
+      releaseSave = resolve;
+    });
+    let submissions = 0;
+    page.on("request", (request) => {
+      if (request.url().endsWith("/rpc/portal_submit_quiz")) submissions++;
+    });
+    await page.route("**/rest/v1/rpc/portal_save_answers", async (route) => {
+      await heldSave;
+      await route.continue();
+    });
+    await questions.at(-1)!.getByLabel("Second", { exact: true }).check();
+    await expect(page.getByRole("status")).toContainText("Saving answers");
+    const submit = page.getByRole("button", {
+      name: "Submit quiz",
+      exact: true,
+    });
+    try {
+      await expect(submit).toBeEnabled();
+      await submit.click();
+      await expect(page.getByRole("status")).toContainText(
+        "Waiting for your answers to save",
+      );
+      expect(submissions).toBe(0);
+    } finally {
+      releaseSave();
+    }
+    await expect(
+      page.getByRole("heading", { name: "Keep practising", exact: true }),
+    ).toBeVisible();
+    expect(submissions).toBe(1);
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: "Keep practising", exact: true }),
+    ).toBeVisible();
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("failed quiz submission preserves answers and retries safely after a lost acknowledgement", async ({
+  page,
+}) => {
+  const fixture = await portalFixture();
+  try {
+    await signIn(page, "learner-a@example.test");
+    await page.goto(`/learn/title/?id=${fixture.title}`);
+    await page
+      .getByRole("button", { name: "Take the Quiz", exact: true })
+      .click();
+    await expect(page.locator(".portal-question")).toHaveCount(5);
+    for (const question of await page.locator(".portal-question").all()) {
+      await question.getByLabel("Second", { exact: true }).check();
+      await expect(page.getByRole("status")).toContainText("Answers saved");
+    }
+    await page.route("**/rest/v1/rpc/portal_submit_quiz", (route) =>
+      route.fulfill({
+        status: 503,
+        json: { message: "Synthetic submission failure" },
+      }),
+    );
+    const submit = page.getByRole("button", {
+      name: "Submit quiz",
+      exact: true,
+    });
+    await submit.click();
+    await expect(page.getByRole("status")).toContainText(
+      "not been confirmed as submitted",
+    );
+    await expect(page.locator(".portal-question input:checked")).toHaveCount(5);
+    await expect(submit).toBeEnabled();
+    expect(
+      (
+        await fixture.db.query(
+          "select state from learning_private.portal_attempts where title_id=$1",
+          [fixture.title],
+        )
+      ).rows[0].state,
+    ).toBe("open");
+    await page.unroute("**/rest/v1/rpc/portal_submit_quiz");
+    await page.route("**/rest/v1/rpc/portal_submit_quiz", async (route) => {
+      const response = await route.fetch();
+      expect(response.ok()).toBe(true);
+      await route.abort("failed");
+    });
+    await submit.click();
+    await expect(page.getByRole("status")).toContainText(
+      "not been confirmed as submitted",
+    );
+    expect(
+      (
+        await fixture.db.query(
+          "select state from learning_private.portal_attempts where title_id=$1",
+          [fixture.title],
+        )
+      ).rows[0].state,
+    ).toBe("submitted");
+    await page.unroute("**/rest/v1/rpc/portal_submit_quiz");
+    await submit.click();
+    await expect(
+      page.getByRole("heading", { name: "Keep practising", exact: true }),
+    ).toBeVisible();
+    expect(
+      (
+        await fixture.db.query(
+          "select count(*)::int n from learning_private.portal_attempts where title_id=$1",
+          [fixture.title],
+        )
+      ).rows[0].n,
+    ).toBe(1);
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("a stalled quiz save times out and permits submission with retained selections", async ({
+  page,
+}) => {
+  const fixture = await portalFixture();
+  try {
+    await signIn(page, "learner-b@example.test");
+    await page.goto(`/learn/title/?id=${fixture.title}`);
+    await page
+      .getByRole("button", { name: "Take the Quiz", exact: true })
+      .click();
+    await expect(page.locator(".portal-question")).toHaveCount(5);
+    const questions = await page.locator(".portal-question").all();
+    for (const question of questions.slice(0, -1)) {
+      await question.getByLabel("Second", { exact: true }).check();
+      await expect(page.getByRole("status")).toContainText("Answers saved");
+    }
+    await page.clock.install();
+    await page.route("**/rest/v1/rpc/portal_save_answers", () => {});
+    const saving = page.waitForRequest("**/rest/v1/rpc/portal_save_answers");
+    await questions.at(-1)!.getByLabel("Second", { exact: true }).check();
+    await saving;
+    await page.clock.fastForward(12001);
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(
+      "took too long",
+    );
+    await expect(
+      page.getByRole("button", { name: "Retry saving answers", exact: true }),
+    ).toBeEnabled();
+    await expect(page.locator(".portal-question input:checked")).toHaveCount(5);
+    await page
+      .getByRole("button", { name: "Submit quiz", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Keep practising", exact: true }),
+    ).toBeVisible();
   } finally {
     await fixture.cleanup();
   }

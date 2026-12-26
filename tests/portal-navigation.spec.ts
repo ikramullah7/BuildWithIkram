@@ -5,6 +5,9 @@ import { signIn } from "./helpers/local";
 test("published title course navigation uses saved content and supports sign-in return", async ({
   page,
 }) => {
+  await page.route("https://www.youtube-nocookie.com/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<p>Lesson player</p>" }),
+  );
   const fixture = await portalFixture();
   try {
     await page.goto(`/learn/course/?id=${fixture.course}`);
@@ -28,14 +31,16 @@ test("published title course navigation uses saved content and supports sign-in 
     await expect(
       page.getByRole("heading", { name: "Portal browser title", exact: true }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Load lesson video", exact: true }),
-    ).toBeVisible();
-    await expect(page.locator("iframe")).toHaveCount(0);
+    await expect(page.locator("iframe")).toHaveAttribute(
+      "src",
+      "https://www.youtube-nocookie.com/embed/abcdefghijk",
+    );
+    await expect(page.locator("iframe")).toBeVisible();
     await page.reload();
     await expect(
       page.getByRole("heading", { name: "Portal browser title", exact: true }),
     ).toBeVisible();
+    await expect(page.locator("iframe")).toBeVisible();
     expect(
       (
         await fixture.db.query(
@@ -51,6 +56,9 @@ test("published title course navigation uses saved content and supports sign-in 
 test("title detail remains accessible at all required widths", async ({
   page,
 }) => {
+  await page.route("https://www.youtube-nocookie.com/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<p>Lesson player</p>" }),
+  );
   const fixture = await portalFixture();
   try {
     await signIn(page, "learner-b@example.test");

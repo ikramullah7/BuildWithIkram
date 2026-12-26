@@ -92,14 +92,32 @@ export function usePortalResource<T>(
   const action = async <R,>(
     operation: string,
     payload: Record<string, unknown>,
+    timeoutMs?: number,
   ): Promise<R | undefined> => {
     if (pending.current) return;
     pending.current = true;
     setBusy(true);
     setError("");
     const epoch = sequence.current;
+    const request = timeoutMs ? new AbortController() : undefined;
+    let deadline: ReturnType<typeof setTimeout> | undefined;
     try {
-      const result = await rpc<R>(operation, payload);
+      const operationResult = rpc<R>(operation, payload, request?.signal);
+      const result = timeoutMs
+        ? await Promise.race([
+            operationResult,
+            new Promise<never>((_, reject) => {
+              deadline = setTimeout(() => {
+                reject(
+                  new Error(
+                    "This request took too long. Try again to confirm your saved progress.",
+                  ),
+                );
+                request?.abort();
+              }, timeoutMs);
+            }),
+          ])
+        : await operationResult;
       if (epoch === sequence.current) return result;
     } catch (e) {
       if (epoch === sequence.current)
@@ -109,6 +127,7 @@ export function usePortalResource<T>(
             : "Unable to save. Your changes have been kept.",
         );
     } finally {
+      clearTimeout(deadline);
       if (epoch === sequence.current) {
         pending.current = false;
         setBusy(false);

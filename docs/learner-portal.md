@@ -2,7 +2,7 @@
 
 ## Phase 1: architecture and rules
 
-Reuse Supabase Auth, secured PostgreSQL RPCs, existing layout, opt-in video rendering and static Next.js shells. Preserve legacy lesson routes and historical assessments; implement new title assessments separately because their multi-answer banks and reveal rules differ. No runtime Next.js API, middleware, deployment or production service changes.
+Reuse Supabase Auth, secured PostgreSQL RPCs, existing layout, automatic lesson player loading and static Next.js shells. Preserve legacy lesson routes and historical assessments; implement new title assessments separately because their multi-answer banks and reveal rules differ. No runtime Next.js API, middleware, deployment or production service changes.
 
 New shells: /learn/title/?id=, /learn/assessment/?id= (persisted attempt), /learn/practice/?id= (persisted assignment; optional challenge= snapshot ID). Course route detects title-based courses and retains legacy lesson navigation where applicable. Existing courses catalogue and account flows are reused. Dashboard combines new title progress with existing legacy records.
 
@@ -31,10 +31,12 @@ Each gate closes before advancing. Observed results go in docs/testing.md. Synth
 
 All eight phases are complete; observed checks and fixes are recorded in `testing.md`. Open `/admin/`, choose Courses and use **Publish course** beside Edit/Delete. Select the course and individually use **Publish title** beside each title’s Edit/Delete actions once its content is ready. A published title-based course appears under `/learn/`; learners select a course, select a title and sign in to begin or resume their quiz/practical assignment. `/dashboard/` shows their saved progress. Existing owner drafts remain drafts.
 
-Title pages provide opt-in YouTube playback and entry to dedicated quiz/practical routes. Question banks, keys and challenge solutions remain private; learner routes receive only authorised projections. Challenge text without a separately supplied expected outcome receives an honest missing-outcome state. Authoring edits replace current banks while preserving existing learner assignment snapshots and history. Quiz retries compare question prompts across revisions, rather than relying on replaced source IDs.
+Title pages load the YouTube player automatically, with learner-controlled playback, and provide entry to dedicated quiz/practical routes. Question banks, keys and challenge solutions remain private; learner routes receive only authorised projections. Challenge text without a separately supplied expected outcome receives an honest missing-outcome state. Authoring edits replace current banks while preserving existing learner assignment snapshots and history. Quiz retries compare question prompts across revisions, rather than relying on replaced source IDs.
 
 Local migrations have been applied and tested. Production rollout remains a separate owner-approved operation; no deployment has been performed.
 
 New titles default to draft. Publishing/unpublishing a course retains every title’s individual state. Unpublishing a title hides it from course navigation and current dashboard denominators and blocks quiz/practical reads and writes, while preserving recorded attempts and assignments for republication. Previously live titles retain visibility during the migration. Authoring create/edit fields use the same canonical JSON structure; existing numbered text imports remain supported.
 
 The header Account button replaces the changing Sign in/Dashboard shortcut. Open it to see the active account and access Your dashboard, Account settings or Sign out; signed-out visitors receive a Sign in link. The account icon stays visible on mobile. Sign-out clears this browser’s session and other open tabs update; persisted learner progress remains stored. Pending writes and unsaved quiz/admin changes use the shared cancellable sign-out guard.
+
+Quiz selections save automatically. Submit quiz is the primary form action and also works with Enter. It waits for an active save, then validates and submits the selected answers for trusted marking. An unanswered question receives focus and inline guidance. A retry-save action appears only after saving fails; submission can still send the retained selections directly. Save and submit requests have a 12-second client deadline; retrying submission safely retrieves any already-recorded result.
