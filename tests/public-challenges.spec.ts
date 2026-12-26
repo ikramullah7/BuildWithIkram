@@ -35,7 +35,7 @@ test("anonymous discovery follows real admin publication without exposing soluti
     expect(
       data.filter((c: { title_id: string }) => c.title_id === fixture.title),
     ).toHaveLength(expected);
-    await expect(entry).toHaveCount(expected);
+    await expect(entry).toHaveCount(expected ? 1 : 0);
   };
   try {
     // Order only this temporary synthetic course first; never alter owner content.
@@ -56,7 +56,7 @@ test("anonymous discovery follows real admin publication without exposing soluti
       expect(challenge).not.toHaveProperty("instructions");
       expect(challenge).not.toHaveProperty("expected_outcomes");
     }
-    await expect(entry).toHaveCount(4);
+    await expect(entry).toHaveCount(1);
     await publish("admin_title_publish", false);
     await reload(0);
     await publish("admin_title_publish", true);

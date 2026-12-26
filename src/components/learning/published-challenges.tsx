@@ -109,15 +109,23 @@ export function PublishedChallenges({ limit }: { limit?: number }) {
                     )}
                     {limit ? (
                       <h3>
-                        <Link href={`/learn/title/?id=${challenge.title_id}`}>
-                          {challenge.title}
-                        </Link>
+                        {offset === 0 && index === 0 ? (
+                          <Link href={`/learn/title/?id=${challenge.title_id}`}>
+                            {challenge.title}
+                          </Link>
+                        ) : (
+                          challenge.title
+                        )}
                       </h3>
                     ) : (
                       <h2>
-                        <Link href={`/learn/title/?id=${challenge.title_id}`}>
-                          {challenge.title}
-                        </Link>
+                        {offset === 0 && index === 0 ? (
+                          <Link href={`/learn/title/?id=${challenge.title_id}`}>
+                            {challenge.title}
+                          </Link>
+                        ) : (
+                          challenge.title
+                        )}
                       </h2>
                     )}
                   </div>

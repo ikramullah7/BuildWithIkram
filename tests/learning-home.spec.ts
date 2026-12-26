@@ -37,6 +37,10 @@ test("homepage course links and first ten published challenges", async ({
   await expect(page.locator(".home-challenge-list h3")).toHaveText(
     challenges.slice(0, 10).map((c) => c.title),
   );
+  await expect(page.locator(".home-challenge-list a")).toHaveCount(1);
+  await expect(page.locator(".home-challenge-list")).not.toContainText(
+    "Coming soon",
+  );
   await expect(page.locator(".home-challenge-list a").first()).toHaveAttribute(
     "href",
     `/learn/title/?id=${challenges[0].title_id}`,
@@ -56,7 +60,7 @@ test("homepage course links and first ten published challenges", async ({
   }
 });
 
-test("directory paginates the same collection and links to lessons", async ({
+test("directory keeps only its first published entry clickable across pagination", async ({
   page,
 }) => {
   await page.route("**/rest/v1/rpc/published_challenges", async (route) => {
@@ -67,11 +71,16 @@ test("directory paginates the same collection and links to lessons", async ({
   });
   await page.goto("/challenges/");
   await expect(page.locator(".challenge-directory > li")).toHaveCount(20);
+  await expect(page.locator(".challenge-directory a")).toHaveCount(1);
+  await expect(page.locator(".challenge-directory")).not.toContainText(
+    "Coming soon",
+  );
   await expect(
     page.getByRole("button", { name: "Previous challenges" }),
   ).toBeDisabled();
   await page.getByRole("button", { name: "Next challenges" }).click();
   await expect(page.locator(".challenge-directory > li")).toHaveCount(5);
+  await expect(page.locator(".challenge-directory a")).toHaveCount(0);
   await expect(
     page.getByRole("region", { name: "Published challenge results" }),
   ).toBeFocused();
@@ -112,4 +121,21 @@ test("challenge loading failures can be retried and empty publication is honest"
   await expect(
     page.getByRole("region", { name: "Published challenge results" }),
   ).toBeFocused();
+});
+
+test("the first clickable entry comes from the current database response", async ({
+  page,
+}) => {
+  await page.route("**/rest/v1/rpc/published_challenges", (route) =>
+    route.fulfill({ json: challenges.slice(1, 11) }),
+  );
+  await page.goto("/");
+  await expect(page.locator(".home-challenge-list > li")).toHaveCount(10);
+  await expect(page.locator(".home-challenge-list a")).toHaveCount(1);
+  await expect(page.locator(".home-challenge-list a")).toHaveText(
+    "Published task 2",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Published task 1", exact: true }),
+  ).toHaveCount(0);
 });
