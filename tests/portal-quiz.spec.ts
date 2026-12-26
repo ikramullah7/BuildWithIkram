@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { signIn } from "./helpers/local";
 import { portalFixture } from "./helpers/portal";
-test("quiz assignment and selected answers survive reload without exposing keys", async ({
+test("quiz assignment survives reload but unfinished selections reset without exposing keys", async ({
   page,
 }) => {
   const fixture = await portalFixture();
@@ -19,11 +19,23 @@ test("quiz assignment and selected answers survive reload without exposing keys"
     await page.locator(".portal-question input").first().check();
     await expect(page.getByRole("status")).toContainText("Answers saved");
     await page.reload();
-    await expect(page.locator(".portal-question input").first()).toBeChecked();
+    await expect(page.locator(".portal-question")).toHaveCount(5);
+    await expect(page.locator(".portal-question input:checked")).toHaveCount(0);
     await expect(page).toHaveURL(url);
     expect(
       await page.locator(".portal-question legend").allTextContents(),
     ).toEqual(prompts);
+    await page.locator(".portal-question input").first().check();
+    await expect(page.getByRole("status")).toContainText("Answers saved");
+    await page
+      .getByRole("link", { name: "Back to title", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Take the Quiz", exact: true })
+      .click();
+    await expect(page).toHaveURL(url);
+    await expect(page.locator(".portal-question")).toHaveCount(5);
+    await expect(page.locator(".portal-question input:checked")).toHaveCount(0);
     const result = (
       await fixture.db.query(
         "select id from learning_private.portal_attempts where title_id=$1",
@@ -84,13 +96,14 @@ test("failed partial save keeps selections and supports explicit retry", async (
       .click();
     await expect(page.getByRole("status")).toContainText("Answers saved");
     await page.reload();
-    await expect(page.locator(".portal-question input").first()).toBeChecked();
+    await expect(page.locator(".portal-question")).toHaveCount(5);
+    await expect(page.locator(".portal-question input:checked")).toHaveCount(0);
   } finally {
     await fixture.cleanup();
   }
 });
 
-test("accepting reload discards failed-save selections and restores server answers", async ({
+test("accepting reload discards failed-save selections and starts unanswered", async ({
   page,
 }) => {
   const fixture = await portalFixture();
@@ -157,6 +170,29 @@ test("submission keeps answers hidden until individual reveal and retry creates 
     ).toBeVisible();
     const result = await (await response).json();
     expect(result.score).toBe(0);
+    await expect(
+      page.getByRole("heading", { name: "Keep practising", exact: true }),
+    ).toBeFocused();
+    const resultPanel = page.getByRole("region", { name: "Keep practising" });
+    const retry = resultPanel.getByRole("button", {
+      name: "Retry Quiz",
+      exact: true,
+    });
+    await expect(retry).toBeVisible();
+    await expect(retry).toBeEnabled();
+    await expect(retry).toHaveClass("button");
+    for (const width of [375, 768, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await resultPanel.scrollIntoViewIfNeeded();
+      await expect(retry).toBeInViewport();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      ).toBe(true);
+    }
+    await page.reload();
+    await expect(retry).toBeVisible();
     expect(JSON.stringify(result)).not.toContain("correct_option_ids");
     expect(JSON.stringify(result)).not.toContain("Explanation");
     await expect(
@@ -170,7 +206,7 @@ test("submission keeps answers hidden until individual reveal and retry creates 
       })
       .click();
     await expect(page.locator(".portal-feedback")).toHaveCount(1);
-    await page.getByRole("button", { name: "Retry Quiz", exact: true }).click();
+    await retry.click();
     await expect(page).not.toHaveURL(firstUrl);
     await expect(page.locator(".portal-question")).toHaveCount(5);
     await expect(page.locator(".portal-question input:checked")).toHaveCount(0);
