@@ -15,7 +15,7 @@ Each phase completes development, meaningful tests, independent peer review, fix
 
 Keep Next.js `output: 'export'`. Existing public pages and repository MDX retain build-time routes. Application shells use `/learn/`, `/learn/course/?id=…`, `/learn/lesson/?id=…`, `/learn/quiz/?id=…`, `/dashboard/`, `/account/` and `/admin/`. Query parameters identify database records; they confer no permission. Published database material is fetched at runtime, so publishing requires no static rebuild. Authenticated content is excluded from the sitemap. No Next.js runtime APIs, middleware or server rendering are introduced.
 
-The browser uses only a Supabase URL and public anonymous/publishable key. Supabase Auth handles identities and email. PostgreSQL RLS and narrowly granted, internally authorised functions enforce ownership, enrolment, prerequisites, publishing and marking. No browser-supplied role, score, pass or completion flag is trusted. Question keys and explanations live outside browser-readable tables. Constrained Markdown is rendered without HTML or MDX execution. YouTube is opt-in.
+The browser uses only a Supabase URL and public anonymous/publishable key. Supabase Auth handles identities and email. PostgreSQL RLS and narrowly granted, internally authorised functions enforce ownership, enrolment, prerequisites, publishing and marking. No browser-supplied role, score, pass or completion flag is trusted. Question keys and explanations live outside browser-readable tables. Constrained Markdown is rendered without HTML or MDX execution. Learner lesson players load automatically on page entry; playback remains learner-controlled.
 
 ## Data and assessment decisions
 

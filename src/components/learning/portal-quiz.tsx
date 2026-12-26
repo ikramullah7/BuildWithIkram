@@ -56,17 +56,25 @@ export function PortalQuiz() {
             attempt={state.data}
             busy={state.busy}
             submit={(selected) =>
-              state.action<PortalAttempt>("portal_submit_quiz", {
-                attempt: id,
-                selected,
-              })
+              state.action<PortalAttempt>(
+                "portal_submit_quiz",
+                {
+                  attempt: id,
+                  selected,
+                },
+                12000,
+              )
             }
             onResult={state.replace}
             save={(selected) =>
-              state.action<boolean>("portal_save_answers", {
-                attempt: id,
-                selected,
-              })
+              state.action<boolean>(
+                "portal_save_answers",
+                {
+                  attempt: id,
+                  selected,
+                },
+                12000,
+              )
             }
           />
         )
@@ -95,6 +103,12 @@ function QuizAnswers({
       Object.fromEntries(attempt.questions.map((q) => [q.id, q.selected])),
   );
   const [message, setMessage] = useState("");
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [unanswered, setUnanswered] = useState("");
+  const form = useRef<HTMLFormElement>(null);
+  const submitting = useRef(false);
+  const pendingSave = useRef<Promise<void> | null>(null);
   const [formError, setFormError] = useState("");
   const { setDirty, busyRef, begin } = useAdminGuard(
     useCallback(() => {
@@ -106,8 +120,19 @@ function QuizAnswers({
     if (unsavedQuizDrafts.has(attempt.id))
       void Promise.resolve().then(() => setDirty(true));
   }, [attempt.id, setDirty]);
-  async function persist(next: Record<string, string[]>) {
-    if (saving.current || !begin()) return;
+  useEffect(() => {
+    if (unanswered && !busy)
+      form.current
+        ?.querySelector<HTMLInputElement>(`input[name="${unanswered}"]`)
+        ?.focus();
+  }, [unanswered, busy]);
+  function persist(next: Record<string, string[]>) {
+    const request = saveAnswers(next);
+    pendingSave.current = request;
+    return request;
+  }
+  async function saveAnswers(next: Record<string, string[]>) {
+    if (saving.current || submitting.current || !begin()) return;
     saving.current = true;
     unsavedQuizDrafts.set(attempt.id, next);
     setAnswers(next);
@@ -117,33 +142,63 @@ function QuizAnswers({
       if (await save(next)) {
         unsavedQuizDrafts.delete(attempt.id);
         setDirty(false);
+        setSaveFailed(false);
         setMessage("Answers saved. You can return to this attempt later.");
-      } else
-        setMessage("Answers have not been saved. Use Save answers to retry.");
+      } else {
+        setSaveFailed(true);
+        setMessage(
+          "Answers have not been saved. Retry saving, or submit the quiz when you have answered every question.",
+        );
+      }
     } finally {
       saving.current = false;
       busyRef.current = false;
     }
   }
   async function finish() {
-    if (saving.current) return;
-    if (attempt.questions.some((q) => !answers[q.id]?.length)) {
-      setFormError("Answer every question before submitting.");
-      return;
-    }
-    if (!begin()) return;
-    saving.current = true;
+    if (submitting.current) return;
+    submitting.current = true;
+    setIsSubmitting(true);
     setFormError("");
+    let began = false;
     try {
+      if (saving.current) {
+        setMessage("Waiting for your answers to save…");
+        await pendingSave.current;
+      }
+      const missing = attempt.questions.find((q) => !answers[q.id]?.length);
+      if (missing) {
+        setUnanswered(missing.id);
+        setFormError("Answer every question before submitting.");
+        setMessage("");
+        // Focus again when the same unanswered question is submitted twice.
+        form.current
+          ?.querySelector<HTMLInputElement>(`input[name="${missing.id}"]`)
+          ?.focus();
+        return;
+      }
+      if (!begin()) return;
+      began = true;
+      saving.current = true;
+      setUnanswered("");
+      setMessage("Submitting quiz…");
       const result = await submit(answers);
       if (result) {
         unsavedQuizDrafts.delete(attempt.id);
         setDirty(false);
         onResult(result);
+      } else {
+        setMessage(
+          "Your quiz has not been confirmed as submitted. Your selections are kept here. Try Submit quiz again.",
+        );
       }
     } finally {
-      saving.current = false;
-      busyRef.current = false;
+      if (began) {
+        saving.current = false;
+        busyRef.current = false;
+      }
+      submitting.current = false;
+      setIsSubmitting(false);
     }
   }
   return (
@@ -157,16 +212,19 @@ function QuizAnswers({
         {attempt.question_count} questions, presented in their saved difficulty
         order. Answer every question. More than 80% is required to pass.
       </p>
-      <p role="status">{message}</p>
-      {formError && <p role="alert">{formError}</p>}
+      <p>
+        Your answers save automatically so you can return to this attempt later.
+        Submit quiz marks your answers and shows your result.
+      </p>
       <form
+        ref={form}
         className="portal-quiz"
         onSubmit={(e) => {
           e.preventDefault();
-          void persist(answers);
+          void finish();
         }}
       >
-        <fieldset disabled={busy || attempt.state !== "open"}>
+        <fieldset disabled={busy || isSubmitting || attempt.state !== "open"}>
           <legend className="sr-only">Quiz answers</legend>
           {attempt.questions.map((q, i) => (
             <fieldset key={q.id} className="portal-question">
@@ -178,15 +236,25 @@ function QuizAnswers({
                   ? "Select all correct answers."
                   : "Select one answer."}
               </p>
+              {unanswered === q.id && (
+                <p id={`missing-${q.id}`} className="learning-notice">
+                  Choose an answer for this question.
+                </p>
+              )}
               {q.options.map((o) => (
                 <label className="portal-option" key={o.id}>
                   <input
                     type={q.multiple ? "checkbox" : "radio"}
                     name={q.id}
                     value={o.id}
+                    aria-describedby={
+                      unanswered === q.id ? `missing-${q.id}` : undefined
+                    }
                     checked={(answers[q.id] ?? []).includes(o.id)}
                     onChange={(e) => {
-                      if (saving.current) return;
+                      if (saving.current || submitting.current) return;
+                      setUnanswered("");
+                      setFormError("");
                       const selected = q.multiple
                         ? e.target.checked
                           ? [...(answers[q.id] ?? []), o.id]
@@ -200,20 +268,28 @@ function QuizAnswers({
               ))}
             </fieldset>
           ))}
-          <div className="learning-actions">
-            <button className="button button-secondary" type="submit">
-              Save answers
-            </button>
-            <button
-              className="button"
-              type="button"
-              disabled={busy}
-              onClick={() => void finish()}
-            >
-              Submit quiz
-            </button>
-          </div>
         </fieldset>
+        <p role="status">{message}</p>
+        {formError && <p role="alert">{formError}</p>}
+        <div className="learning-actions">
+          {saveFailed && (
+            <button
+              className="button button-secondary"
+              type="button"
+              disabled={busy || isSubmitting}
+              onClick={() => void persist(answers)}
+            >
+              Retry saving answers
+            </button>
+          )}
+          <button
+            className="button"
+            type="submit"
+            disabled={isSubmitting || attempt.state !== "open"}
+          >
+            {isSubmitting ? "Submitting quiz…" : "Submit quiz"}
+          </button>
+        </div>
       </form>
     </>
   );

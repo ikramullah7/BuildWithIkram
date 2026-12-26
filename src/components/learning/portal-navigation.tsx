@@ -1,5 +1,4 @@
 "use client";
-import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Learner } from "./learner";
@@ -99,7 +98,6 @@ export function PortalTitle() {
   const state = usePortalResource<PortalTitleData>("portal_title", {
     target: id,
   });
-  const [video, setVideo] = useState<string | null>(null);
   return (
     <PortalFrame {...state} retry={state.load}>
       {state.data && (
@@ -113,28 +111,13 @@ export function PortalTitle() {
           <h2>{state.data.title}</h2>
           <section className="learning-panel">
             <h3>Lesson video</h3>
-            {video === state.data.id ? (
-              <iframe
-                title={`${state.data.title} — lesson video`}
-                src={`https://www.youtube-nocookie.com/embed/${state.data.video_id}`}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
-            ) : (
-              <>
-                <p>
-                  Load the YouTube video when you are ready to watch. This
-                  connects to YouTube.
-                </p>
-                <button
-                  className="button button-secondary"
-                  onClick={() => setVideo(state.data!.id)}
-                >
-                  Load lesson video
-                </button>
-              </>
-            )}
+            <p>The player connects to YouTube when this page opens.</p>
+            <iframe
+              title={`${state.data.title} — lesson video`}
+              src={`https://www.youtube-nocookie.com/embed/${state.data.video_id}`}
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
           </section>
           <div className="learning-actions">
             <button

@@ -50,7 +50,7 @@ for (const width of [375, 768, 1280, 1440])
     }
   });
 
-test("safe Markdown, opt-in mocked video and mobile keyboard practical journey", async ({
+test("safe Markdown, automatic mocked video loading and mobile keyboard practical journey", async ({
   page,
 }) => {
   const email = `keyboard-${Date.now()}@example.test`;
@@ -114,7 +114,7 @@ test("safe Markdown, opt-in mocked video and mobile keyboard practical journey",
     await expect(
       page.getByRole("heading", { name: "Safe instructions" }),
     ).toBeVisible();
-    expect(videoRequests).toBe(0);
+    await expect.poll(() => videoRequests).toBe(1);
     await expect(
       page.locator(".learning-markdown script,.learning-markdown img"),
     ).toHaveCount(0);
@@ -129,8 +129,6 @@ test("safe Markdown, opt-in mocked video and mobile keyboard practical journey",
     await expect(
       page.getByRole("link", { name: "Reference", exact: true }),
     ).toHaveAttribute("rel", "noopener noreferrer");
-    await page.getByRole("button", { name: "Load lesson video" }).focus();
-    await page.keyboard.press("Enter");
     await expect(page.locator("iframe")).toBeVisible();
     await expect.poll(() => videoRequests).toBe(1);
     await page.getByLabel("I completed the keyboard practice.").focus();

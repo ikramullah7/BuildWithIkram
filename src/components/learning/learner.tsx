@@ -24,7 +24,6 @@ export function Learner({ view }: { view: View }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [video, setVideo] = useState(false);
   const sequence = useRef(0);
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -39,7 +38,6 @@ export function Learner({ view }: { view: View }) {
       setAttempt(null);
       setCourses([]);
       setAnswers({});
-      setVideo(false);
       try {
         const client = learningClient();
         if (!client)
@@ -275,28 +273,17 @@ export function Learner({ view }: { view: View }) {
           {detail.lesson.video_id && (
             <section className="learning-row">
               <h3>Watch</h3>
-              {video ? (
-                <iframe
-                  title={`Video: ${detail.lesson.title}`}
-                  className="learning-video"
-                  src={`https://www.youtube-nocookie.com/embed/${detail.lesson.video_id}`}
-                  allowFullScreen
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
-              ) : (
-                <>
-                  <p>
-                    Loading the video connects to YouTube. Watching is optional
-                    and does not confirm practical competence.
-                  </p>
-                  <button
-                    className="button button-secondary"
-                    onClick={() => setVideo(true)}
-                  >
-                    Load lesson video
-                  </button>
-                </>
-              )}
+              <p>
+                The player connects to YouTube when this page opens. Watching is
+                optional and does not confirm practical competence.
+              </p>
+              <iframe
+                title={`Video: ${detail.lesson.title}`}
+                className="learning-video"
+                src={`https://www.youtube-nocookie.com/embed/${detail.lesson.video_id}`}
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
             </section>
           )}
           <div className="learning-markdown">
