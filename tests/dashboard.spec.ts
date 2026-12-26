@@ -42,7 +42,7 @@ test("homepage leads to Learn and keeps services discoverable", async ({
 }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Learn a little.",
+    "Build practical skills,",
   );
   await page
     .locator(".hero-actions")

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Arrow } from "@/components/icons";
 import { Button, Eyebrow, SectionHeading } from "@/components/ui";
 
-import { challenges } from "@/lib/challenges";
+import { PublishedChallenges } from "@/components/learning/published-challenges";
 import { videos } from "@/lib/videos";
 import { VideoEmbed } from "@/components/article-tools";
 import { site } from "@/config/site";
@@ -39,16 +39,13 @@ export default function Home() {
         <div className="hero-copy">
           <Eyebrow>Build your understanding</Eyebrow>
           <h1>
-            Learn a little.
+            Build practical skills,
             <br />
-            <span>Build something real.</span>
+            <span>one course at a time.</span>
           </h1>
           <p>
-            I’m Ikram.
-            <br />
-            Follow practical lessons, try the steps on your own computer and
-            check your understanding. Keep your progress and return to the next
-            milestone when you are ready.
+            Follow my video lessons, put what you learn into practice, and check
+            your understanding with quizzes and practical challenges.
           </p>
           <div className="hero-actions">
             <Button href="/learn/">
@@ -100,9 +97,9 @@ export default function Home() {
       <section className="section container learning-videos">
         <SectionHeading
           label="Watch, then try"
-          title="See a practical lesson take shape"
-          href="/videos/"
-          link="Explore videos"
+          title="Find your starting point"
+          href="/learn/"
+          link="Explore courses"
         />
         <p className="learning-section-intro">
           Start with a video, pause to try the steps, then check what you’ve
@@ -152,29 +149,12 @@ export default function Home() {
             link="View all challenges"
           />
           <p className="learning-section-intro">
-            Try a focused task after a lesson. These ten challenge topics are
-            previews; the full briefs are coming soon.
+            Explore practical challenges from published courses. Open the lesson
+            to watch the video and begin your practice.
           </p>
-          <ol className="home-challenge-list">
-            {challenges.map((challenge, index) => (
-              <li key={challenge.slug}>
-                <span className="learning-challenge-number" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <p className="learning-challenge-topic">{challenge.topic}</p>
-                  <h3>
-                    <Link href={`/challenges/#${challenge.slug}`}>
-                      {challenge.title}
-                    </Link>
-                  </h3>
-                </div>
-                <span className="learning-coming-soon">Coming soon</span>
-              </li>
-            ))}
-          </ol>
+          <PublishedChallenges limit={10} />
           <Link className="text-link" href="/challenges/">
-            See the challenge previews
+            Explore all challenges
             <Arrow />
           </Link>
         </div>
@@ -182,14 +162,14 @@ export default function Home() {
       <section className="section container learning-next-step">
         <div>
           <Eyebrow>Keep learning</Eyebrow>
-          <h2>Start with one lesson.</h2>
+          <h2>Start with one course.</h2>
           <p>
             Follow the instructions, practise at your own pace and check your
             understanding before moving on.
           </p>
         </div>
         <Button href="/learn/">
-          Find a lesson
+          Find a course
           <Arrow />
         </Button>
       </section>
