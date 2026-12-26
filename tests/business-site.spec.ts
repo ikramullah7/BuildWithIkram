@@ -6,7 +6,7 @@ test("business journey explains the paid review and results boundaries", async (
 }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Learn a little.",
+    "Build practical skills,",
   );
   await page
     .getByRole("navigation", { name: "Main navigation" })
