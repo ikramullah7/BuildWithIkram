@@ -98,9 +98,7 @@ function QuizAnswers({
   onResult: (result: PortalAttempt) => void;
 }) {
   const [answers, setAnswers] = useState<Record<string, string[]>>(
-    () =>
-      unsavedQuizDrafts.get(attempt.id) ??
-      Object.fromEntries(attempt.questions.map((q) => [q.id, q.selected])),
+    () => Object.fromEntries(attempt.questions.map((q) => [q.id, []])),
   );
   const [message, setMessage] = useState("");
   const [saveFailed, setSaveFailed] = useState(false);
@@ -117,9 +115,10 @@ function QuizAnswers({
   );
   const saving = useRef(false);
   useEffect(() => {
-    if (unsavedQuizDrafts.has(attempt.id))
-      void Promise.resolve().then(() => setDirty(true));
-  }, [attempt.id, setDirty]);
+    return () => {
+      unsavedQuizDrafts.delete(attempt.id);
+    };
+  }, [attempt.id]);
   useEffect(() => {
     if (unanswered && !busy)
       form.current
@@ -143,7 +142,7 @@ function QuizAnswers({
         unsavedQuizDrafts.delete(attempt.id);
         setDirty(false);
         setSaveFailed(false);
-        setMessage("Answers saved. You can return to this attempt later.");
+        setMessage("Answers saved. Submit quiz to record your result.");
       } else {
         setSaveFailed(true);
         setMessage(
@@ -213,8 +212,8 @@ function QuizAnswers({
         order. Answer every question. More than 80% is required to pass.
       </p>
       <p>
-        Your answers save automatically so you can return to this attempt later.
-        Submit quiz marks your answers and shows your result.
+        Refreshing this page or leaving the quiz clears unfinished selections.
+        Submit quiz marks your answers and saves your result.
       </p>
       <form
         ref={form}
@@ -308,6 +307,11 @@ function QuizResults({
   retry: () => Promise<void>;
 }) {
   const [reveals, setReveals] = useState<Record<string, AnswerReveal>>({});
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+    heading.current?.scrollIntoView({ block: "start" });
+  }, [attempt.id]);
   return (
     <>
       <nav className="learning-actions" aria-label="Learning navigation">
@@ -315,8 +319,10 @@ function QuizResults({
         <Link href="/dashboard/">Your dashboard</Link>
       </nav>
       <h2>{attempt.title_name}: results</h2>
-      <section className="learning-panel">
-        <h3>{attempt.passed ? "Quiz passed" : "Keep practising"}</h3>
+      <section className="learning-panel" aria-labelledby="quiz-result-heading">
+        <h3 id="quiz-result-heading" ref={heading} tabIndex={-1}>
+          {attempt.passed ? "Quiz passed" : "Keep practising"}
+        </h3>
         <dl className="portal-statistics">
           <div>
             <dt>Total questions</dt>
@@ -338,6 +344,15 @@ function QuizResults({
         <p>
           More than 80% is required to pass. You can retry as often as needed.
         </p>
+        <div className="learning-actions">
+          <button
+            className="button"
+            disabled={busy}
+            onClick={() => void retry()}
+          >
+            Retry Quiz
+          </button>
+        </div>
       </section>
       <h3>Review incorrect answers</h3>
       {attempt.questions
@@ -395,9 +410,6 @@ function QuizResults({
       {attempt.incorrect_count === 0 && (
         <p>You answered every question correctly.</p>
       )}
-      <button className="button" disabled={busy} onClick={() => void retry()}>
-        Retry Quiz
-      </button>
     </>
   );
 }

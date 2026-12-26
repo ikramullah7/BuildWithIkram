@@ -71,19 +71,25 @@ export function usePortalResource<T>(
   }, [name, parameters]);
   useEffect(() => {
     void Promise.resolve().then(load);
-    const subscription = learningClient()?.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT" || event === "SIGNED_IN") {
-        sequence.current++;
-        controller.current?.abort();
-        setData(null);
-        pending.current = false;
-        setBusy(false);
-        if (event === "SIGNED_OUT" && !publicRead) {
-          setError("Your session has ended. Sign in again to continue.");
-          setLoading(false);
-        } else void load();
-      }
-    });
+    let userId: string | null = null;
+    const subscription = learningClient()?.auth.onAuthStateChange(
+      (event, session) => {
+        if (event === "INITIAL_SESSION") userId = session?.user.id ?? null;
+        if (event === "SIGNED_IN" && session?.user.id === userId) return;
+        if (event === "SIGNED_OUT" || event === "SIGNED_IN") {
+          userId = session?.user.id ?? null;
+          sequence.current++;
+          controller.current?.abort();
+          setData(null);
+          pending.current = false;
+          setBusy(false);
+          if (event === "SIGNED_OUT" && !publicRead) {
+            setError("Your session has ended. Sign in again to continue.");
+            setLoading(false);
+          } else void load();
+        }
+      },
+    );
     return () => {
       invalidate();
       subscription?.data.subscription.unsubscribe();
