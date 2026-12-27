@@ -22,7 +22,7 @@ test("homepage course links and first ten published challenges", async ({
   });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Build practical skills,one course at a time.",
+    "Build practical skills, one course at a time.",
   );
   await expect(
     page.getByRole("link", { name: "Explore courses", exact: true }),

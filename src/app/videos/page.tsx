@@ -16,10 +16,7 @@ export default function Videos() {
   const articles = getArticles();
   return (
     <>
-      <PageIntro
-        label="Behind the build"
-        title="Watch how the projects are built"
-      >
+      <PageIntro title="Watch how the projects are built">
         <p>
           Videos will show the code, tools and decisions behind the projects,
           including what worked and what needed changing.

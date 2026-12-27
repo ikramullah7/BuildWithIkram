@@ -1,178 +1,163 @@
 import Link from "next/link";
 import { Arrow } from "@/components/icons";
-import { Button, Eyebrow, SectionHeading } from "@/components/ui";
-
+import { Button } from "@/components/ui";
 import { PublishedChallenges } from "@/components/learning/published-challenges";
-import { videos } from "@/lib/videos";
-import { VideoEmbed } from "@/components/article-tools";
+import { HomeCourses } from "@/components/learning/home-courses";
 import { site } from "@/config/site";
 import { metadata as meta } from "@/lib/seo";
+import styles from "./home.module.css";
+
 export const metadata = meta(
   "Learn, practise and build",
   site.description,
   "/",
 );
-const videoPreviews = [
-  {
-    title: "Get started with Linux",
-    symbol: ">_",
-    preview: "A first look at your Linux workspace",
-    copy: "A planned introduction to the environment you’ll use for practical lessons.",
-  },
-  {
-    title: "Understand the command line",
-    symbol: "~/",
-    preview: "Watch → pause → try it yourself",
-    copy: "A planned walkthrough of moving around folders and reading command output.",
-  },
-  {
-    title: "Think through a small automation",
-    symbol: "↳",
-    preview: "One task · clear steps · a useful check",
-    copy: "A planned look at breaking a repeatable task into steps you can check.",
-  },
-];
+
+function LearningIcon({ kind }: { kind: "watch" | "practise" | "check" }) {
+  return (
+    <svg
+      width="40"
+      height="40"
+      viewBox="0 0 40 40"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {kind === "watch" ? (
+        <>
+          <rect x="5" y="7" width="30" height="23" rx="4" />
+          <path d="m17 13 9 6-9 6Z M3 34h34" />
+        </>
+      ) : kind === "practise" ? (
+        <>
+          <path d="m13 12-8 8 8 8m14-16 8 8-8 8M23 7l-6 26" />
+        </>
+      ) : (
+        <>
+          <rect x="8" y="7" width="25" height="29" rx="4" />
+          <rect
+            x="15"
+            y="3"
+            width="11"
+            height="7"
+            rx="3"
+            fill="currentColor"
+            stroke="none"
+          />
+          <path d="m14 19 3 3 7-8m-10 15h12" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export default function Home() {
   return (
-    <>
-      <section className="hero container">
-        <div className="hero-copy">
-          <Eyebrow>Build your understanding</Eyebrow>
-          <h1>
-            Build practical skills,
-            <br />
-            <span>one course at a time.</span>
-          </h1>
-          <p>
-            Follow my video lessons, put what you learn into practice, and check
-            your understanding with quizzes and practical challenges.
-          </p>
-          <div className="hero-actions">
-            <Button href="/learn/">
-              Explore learning
-              <Arrow />
-            </Button>
+    <div className={styles.home}>
+      <div className={styles.opening}>
+        <section className={styles.hero} aria-labelledby="home-heading">
+          <div className={styles.heroCopy}>
+            <p className={styles.eyebrow}>Practical learning with Ikram</p>
+            <h1 id="home-heading">
+              Build practical skills, one course at a time.
+            </h1>
+            <p className={styles.intro}>
+              Follow my video lessons, put what you learn into practice, and
+              check your understanding with quizzes and practical challenges.
+            </p>
+            <div className={`hero-actions ${styles.heroActions}`}>
+              <Button href="/learn/">
+                Explore courses
+                <Arrow />
+              </Button>
+            </div>
           </div>
-        </div>
-        <div className="learning-cycle" aria-label="How learning works">
-          <p className="eyebrow">One practical step at a time</p>
-          <ol>
-            {[
-              [
-                "01",
-                "Watch and understand",
-                "Start with the video, then use the lesson notes to guide your practice.",
-              ],
-              [
-                "02",
-                "Practise on your computer",
-                "Try the steps and confirm the practical activities yourself.",
-              ],
-              [
-                "03",
-                "Check your understanding and retry",
-                "Answer a quiz, read the feedback and try again if you need to.",
-              ],
-              [
-                "04",
-                "Reach the next milestone",
-                "Complete the requirements to unlock the next lesson.",
-              ],
-            ].map(([number, title, copy]) => (
-              <li key={number}>
-                <span>{number}</span>
-                <div>
-                  <h2>{title}</h2>
-                  <p>{copy}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <p className="learning-cycle-note">
-            Practical activities are self-confirmed. Quizzes check
-            understanding.
-          </p>
-        </div>
-      </section>
-      <section className="section container learning-videos">
-        <SectionHeading
-          label="Watch, then try"
-          title="Find your starting point"
-          href="/learn/"
-          link="Explore courses"
-        />
-        <p className="learning-section-intro">
-          Start with a video, pause to try the steps, then check what you’ve
-          learnt.
-        </p>
-        <div className="learning-video-grid">
-          {videos.length
-            ? videos.slice(0, 3).map((video) => (
-                <article key={video.id} className="learning-video-card">
-                  <VideoEmbed id={video.id} title={video.title} />
-                  <h3>{video.title}</h3>
-                  <p>{video.description}</p>
-                </article>
-              ))
-            : videoPreviews.map((video) => (
-                <article className="learning-video-card" key={video.title}>
-                  <div className="learning-video-placeholder">
-                    <div className="learning-preview-bar" aria-hidden="true">
-                      <i />
-                      <i />
-                      <i />
-                      <span>Lesson preview</span>
-                    </div>
-                    <div className="learning-preview-screen" aria-hidden="true">
-                      <span className="learning-preview-symbol">
-                        {video.symbol}
-                      </span>
-                      <code>{video.preview}</code>
-                    </div>
-                    <span className="learning-preview-caption">
-                      Illustration · Video coming soon
-                    </span>
+          <section className={styles.process} aria-label="How learning works">
+            <ol>
+              {(
+                [
+                  ["watch", "Watch", "Follow my video lessons on YouTube."],
+                  [
+                    "practise",
+                    "Practise",
+                    "Apply what you learn with practical activities.",
+                  ],
+                  [
+                    "check",
+                    "Check your understanding",
+                    "Use quizzes to check what you have learnt.",
+                  ],
+                ] as const
+              ).map(([kind, title, text]) => (
+                <li key={kind}>
+                  <LearningIcon kind={kind} />
+                  <div>
+                    <h2>{title}</h2>
+                    <p>{text}</p>
                   </div>
-                  <p className="eyebrow">Planned video</p>
-                  <h3>{video.title}</h3>
-                  <p>{video.copy}</p>
-                </article>
+                </li>
               ))}
-        </div>
-      </section>
-      <section className="section learning-challenges">
-        <div className="container">
-          <SectionHeading
-            label="Put it into practice"
-            title="Small challenges. Something to work towards."
-            href="/challenges/"
-            link="View all challenges"
-          />
-          <p className="learning-section-intro">
-            Explore practical challenges from published courses. Open the lesson
-            to watch the video and begin your practice.
-          </p>
-          <PublishedChallenges limit={10} />
-          <Link className="text-link" href="/challenges/">
-            Explore all challenges
+            </ol>
+          </section>
+        </section>
+      </div>
+
+      <section
+        className={styles.section}
+        aria-labelledby="home-courses-heading"
+      >
+        <div className={styles.sectionHeading}>
+          <div>
+            <p className={styles.eyebrow}>Choose your next step</p>
+            <h2 id="home-courses-heading">Find your starting point</h2>
+          </div>
+          <Link href="/learn/" className={styles.sectionLink}>
+            View all courses
             <Arrow />
           </Link>
         </div>
+        <HomeCourses />
       </section>
-      <section className="section container learning-next-step">
+
+      <section
+        className={`${styles.section} ${styles.practice}`}
+        aria-labelledby="home-practice-heading"
+      >
+        <div className={styles.sectionHeading}>
+          <div>
+            <p className={styles.eyebrow}>Build your confidence</p>
+            <h2 id="home-practice-heading">Put it into practice</h2>
+          </div>
+          <Link href="/challenges/" className={styles.sectionLink}>
+            View all challenges
+            <Arrow />
+          </Link>
+        </div>
+        <p className={styles.sectionIntro}>
+          Explore practical challenges from published courses. Start with the
+          first entry, or find a course to guide your practice.
+        </p>
+        <PublishedChallenges limit={10} />
+        <p className={styles.practiceNote}>
+          Practical activities are self-assessed. Quizzes check your
+          understanding.
+        </p>
+      </section>
+
+      <section className={styles.nextStep} aria-labelledby="home-next-heading">
         <div>
-          <Eyebrow>Keep learning</Eyebrow>
-          <h2>Start with one course.</h2>
-          <p>
-            Follow the instructions, practise at your own pace and check your
-            understanding before moving on.
-          </p>
+          <p className={styles.eyebrow}>A little progress, at your pace</p>
+          <h2 id="home-next-heading">Start with one course.</h2>
+          <p>Watch, try it yourself and build on what you learn.</p>
         </div>
         <Button href="/learn/">
           Find a course
           <Arrow />
         </Button>
       </section>
-    </>
+    </div>
   );
 }

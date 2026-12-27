@@ -10,10 +10,7 @@ export const metadata = meta(
 export default function About() {
   return (
     <>
-      <PageIntro
-        label="About Ikram"
-        title="I start by asking how the work gets done."
-      >
+      <PageIntro title="I start by asking how the work gets done.">
         <p>
           I work in DevOps, MLOps, automation and AI. I talk to businesses about
           the tasks they want to improve, work out where technology could help

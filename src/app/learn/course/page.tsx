@@ -8,7 +8,7 @@ export const metadata = {
 export default function Page() {
   return (
     <>
-      <PageIntro label="Learn" title={"Your course"}>
+      <PageIntro title={"Your course"}>
         <p>Choose a title and continue your saved learning.</p>
       </PageIntro>
       <section className="container section">

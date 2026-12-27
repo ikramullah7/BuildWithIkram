@@ -8,7 +8,7 @@ export const metadata = {
 export default function AccountPage() {
   return (
     <>
-      <PageIntro label="Learning account" title="Your place to keep learning">
+      <PageIntro title="Your place to keep learning">
         <p>
           Sign in to save your practical steps and quiz results across devices.
         </p>

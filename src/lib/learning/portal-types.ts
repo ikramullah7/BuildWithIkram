@@ -27,7 +27,7 @@ export type PortalTitleData = {
   video_id: string;
   question_count: number;
   challenge_count: number;
-  progress: PortalProgress;
+  progress: PortalProgress | null;
 };
 export type PortalQuestion = {
   id: string;

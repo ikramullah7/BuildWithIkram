@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Arrow } from "@/components/icons";
 import { useRouter, useSearchParams } from "next/navigation";
 import Markdown from "react-markdown";
 import { learningClient, rpc } from "@/lib/learning/client";
@@ -151,7 +152,9 @@ export function Learner({ view }: { view: View }) {
   }
   if (loading) return <p role="status">Loading your learning…</p>;
   return (
-    <div className="learning-app">
+    <div
+      className={`learning-app${view === "catalogue" ? " learning-catalogue" : ""}`}
+    >
       {error && (
         <div className="learning-panel">
           <p role="alert">{error}</p>
@@ -173,17 +176,22 @@ export function Learner({ view }: { view: View }) {
           {courses.length === 0 ? (
             <p>No courses have been published yet.</p>
           ) : (
-            courses.map((c) => (
-              <article className="learning-row" key={c.id}>
-                {c.demonstration && (
-                  <p className="eyebrow">Local demonstration material</p>
-                )}
-                <h2>
-                  <Link href={`/learn/course/?id=${c.id}`}>{c.title}</Link>
-                </h2>
-                <p>{c.description}</p>
-              </article>
-            ))
+            <div className="catalogue-grid">
+              {courses.map((c) => (
+                <article className="learning-row" key={c.id}>
+                  {c.demonstration && (
+                    <p className="eyebrow">Local demonstration material</p>
+                  )}
+                  <h2>
+                    <Link href={`/learn/course/?id=${c.id}`}>
+                      {c.title}
+                      <Arrow />
+                    </Link>
+                  </h2>
+                  <p>{c.description}</p>
+                </article>
+              ))}
+            </div>
           )}
         </>
       )}

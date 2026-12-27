@@ -11,10 +11,7 @@ export const metadata = meta(
 export default function Projects() {
   return (
     <>
-      <PageIntro
-        label="The workbench"
-        title="Examples of how the work could run"
-      >
+      <PageIntro title="Examples of how the work could run">
         <p>
           Try the enquiry demonstration below or read through the project
           concepts. These use sample data and are not client case studies.

@@ -95,7 +95,6 @@ function AdministratorSignIn() {
   return (
     <section className="container admin-entry">
       <div className="admin-entry-intro">
-        <p className="eyebrow">Learning administration</p>
         <h1>
           {mode === "recover"
             ? "Reset your password"

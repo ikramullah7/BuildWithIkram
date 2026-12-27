@@ -30,17 +30,14 @@ export function Eyebrow({ children }: { children: ReactNode }) {
   );
 }
 export function PageIntro({
-  label,
   title,
   children,
 }: {
-  label: string;
   title: string;
   children: ReactNode;
 }) {
   return (
     <section className="page-intro container">
-      <Eyebrow>{label}</Eyebrow>
       <h1>{title}</h1>
       <div className="intro-copy">{children}</div>
     </section>
@@ -164,7 +161,9 @@ export function Footer() {
         <div>
           <Link href="/" className="brand">
             <Mark />
-            <span>BuildWithIkram</span>
+            <span>
+              BuildWith<span className="brand-accent">Ikram</span>
+            </span>
           </Link>
           <p>
             Practical learning.

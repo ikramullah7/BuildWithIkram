@@ -9,10 +9,7 @@ export const metadata = meta(
 export default function Privacy() {
   return (
     <>
-      <PageIntro
-        label="Privacy"
-        title="How information is handled on this site"
-      >
+      <PageIntro title="How information is handled on this site">
         <p>
           This page explains what happens when you browse the site or send me a
           message.

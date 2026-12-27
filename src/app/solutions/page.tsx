@@ -11,10 +11,7 @@ export const metadata = meta(
 export default function Solutions() {
   return (
     <>
-      <PageIntro
-        label="Services for UK businesses"
-        title="Find out what’s worth automating."
-      >
+      <PageIntro title="Find out what’s worth automating.">
         <p>
           Tell me which task takes too long, keeps going wrong or needs the same
           information entered twice. We can work out whether automation or AI

@@ -15,10 +15,7 @@ export default function Blog() {
   });
   return (
     <>
-      <PageIntro
-        label="Notes from the workbench"
-        title="Articles and project notes"
-      >
+      <PageIntro title="Articles and project notes">
         <p>
           Write-ups covering the problem, how I approached it, the code involved
           and what I found when testing.

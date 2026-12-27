@@ -8,7 +8,7 @@ export const metadata = {
 export default function Page() {
   return (
     <>
-      <PageIntro label="Learn" title={"Check your understanding"}>
+      <PageIntro title={"Check your understanding"}>
         <p>
           Answer each question, receive feedback and retry whenever you need to.
         </p>
