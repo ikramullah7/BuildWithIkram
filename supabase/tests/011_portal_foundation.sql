@@ -21,7 +21,7 @@ select lives_ok($$select public.admin_publish('course',(select course from porta
 select set_config('request.jwt.claim.sub','',true);
 select is(public.portal_course((select course from portal_fixture))->>'mode','titles','Anonymous published course metadata is available');
 select ok(not (public.portal_course((select course from portal_fixture))::text like '%Explanation%'),'Course metadata contains no explanations');
-select throws_ok($$select public.portal_title((select title from portal_fixture))$$,'42501','Sign in to continue learning.','Title progress requires sign-in');
+select is(public.portal_title((select title from portal_fixture))->'progress','null'::jsonb,'Anonymous video access excludes private progress');
 select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
 select is(public.portal_title((select title from portal_fixture))->>'question_count','7','Title reads real bank count');
 select is(public.portal_title((select title from portal_fixture))#>>'{progress,title_completed}','false','Untouched title is incomplete');

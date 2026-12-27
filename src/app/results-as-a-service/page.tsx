@@ -10,10 +10,7 @@ export const metadata = meta(
 export default function Results() {
   return (
     <>
-      <PageIntro
-        label="Results as a Service · RaaS"
-        title="What result would make this worth doing?"
-      >
+      <PageIntro title="What result would make this worth doing?">
         <p>
           That’s where I start. We agree what needs to improve, measure how the
           task works today and decide how we’ll check the result.

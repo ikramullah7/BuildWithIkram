@@ -24,11 +24,20 @@ test("anonymous discovery follows real admin publication without exposing soluti
       throw error;
     }
   };
-  const reload = async (expected: number) => {
+  const reload = async (expected: number, coursePublished = true) => {
     const response = page.waitForResponse((r) =>
       r.url().endsWith("/rpc/published_challenges"),
     );
+    const courseResponse = page.waitForResponse(
+      (r) => new URL(r.url()).pathname === "/rest/v1/courses",
+    );
     await page.reload();
+    const courseResult = await courseResponse;
+    expect(courseResult.ok()).toBe(true);
+    const courseData = await courseResult.json();
+    expect(
+      courseData.some((c: { id: string }) => c.id === fixture.course),
+    ).toBe(coursePublished);
     const result = await response;
     expect(result.ok()).toBe(true);
     const data = await result.json();
@@ -57,12 +66,22 @@ test("anonymous discovery follows real admin publication without exposing soluti
       expect(challenge).not.toHaveProperty("expected_outcomes");
     }
     await expect(entry).toHaveCount(1);
+    const courseLink = page.locator(
+      `a[href="/learn/course/?id=${fixture.course}"]`,
+    );
+    await expect(courseLink).toBeVisible();
     await publish("admin_title_publish", false);
     await reload(0);
     await publish("admin_title_publish", true);
     await reload(4);
     await publish("admin_portal_publish", false);
-    await reload(0);
+    await reload(0, false);
+    await expect(
+      page
+        .getByRole("region", { name: "Published courses" })
+        .getByText("Loading published courses…"),
+    ).toHaveCount(0);
+    await expect(courseLink).toHaveCount(0);
   } finally {
     await fixture.cleanup();
   }

@@ -17,10 +17,7 @@ export const metadata = meta(
 export default function Business() {
   return (
     <>
-      <PageIntro
-        label="For businesses"
-        title="Make more time for the work that matters."
-      >
+      <PageIntro title="Make more time for the work that matters.">
         <p>
           I’m Ikram. I help UK businesses explore practical uses for AI,
           automation, DevOps and MLOps. We start with your workflow and work out

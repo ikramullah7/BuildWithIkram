@@ -28,41 +28,19 @@ export function Mark() {
     >
       <defs>
         <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop stopColor="#2874e8" />
-          <stop offset="1" stopColor="#5146c8" />
+          <stop stopColor="#3677dd" />
+          <stop offset="1" stopColor="#5558b8" />
         </linearGradient>
       </defs>
-      <rect
-        x="24"
-        y="24"
-        width="64"
-        height="64"
-        rx="22"
-        fill={`url(#${gradientId})`}
-      />
+      <rect width="112" height="112" rx="26" fill={`url(#${gradientId})`} />
       <path
-        d="M41 57L52 68 73 44"
+        d="M33 39 15 56l18 17m46-34 18 17-18 17"
         stroke="white"
-        strokeWidth="7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        strokeWidth="8"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
       />
-      <path
-        d="M40 8v16M72 8v16M40 88v16M72 88v16M8 40h16M8 72h16M88 40h16M88 72h16"
-        stroke="#3566d6"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-      <g fill="#3566d6">
-        <circle cx="40" cy="8" r="4" />
-        <circle cx="72" cy="8" r="4" />
-        <circle cx="40" cy="104" r="4" />
-        <circle cx="72" cy="104" r="4" />
-        <circle cx="8" cy="40" r="4" />
-        <circle cx="8" cy="72" r="4" />
-        <circle cx="104" cy="40" r="4" />
-        <circle cx="104" cy="72" r="4" />
-      </g>
+      <path d="M45 33h22v8h-7v30h7v8H45v-8h7V41h-7z" fill="white" />
     </svg>
   );
 }

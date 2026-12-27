@@ -17,6 +17,7 @@ test("admin navigation keeps Courses and Activity with an accessible account dis
       .locator("aside")
       .getByRole("link", { name: "Learner dashboard", exact: true }),
   ).toHaveCount(0);
+  await expect(page.locator("main .eyebrow")).toHaveCount(0);
   const summary = page.locator(".admin-account-menu > summary");
   for (const width of [375, 768, 1280, 1440]) {
     await page.setViewportSize({ width, height: 1000 });

@@ -209,7 +209,6 @@ export function AdminWorkspace({
     return (
       <section className="container admin-entry">
         <div className="admin-entry-intro">
-          <p className="eyebrow">Learning administration</p>
           <h1>
             {denied
               ? "Administrator access required"
@@ -317,7 +316,6 @@ export function AdminWorkspace({
   return (
     <div className="container admin-shell">
       <aside className="admin-sidebar">
-        <p className="eyebrow">Administration</p>
         <nav aria-label="Administration sections">
           {link(adminUrl("courses"), "Courses", section === "courses")}
           {link(adminUrl("activity"), "Activity", section === "activity")}

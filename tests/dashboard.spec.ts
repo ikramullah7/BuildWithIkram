@@ -46,7 +46,7 @@ test("homepage leads to Learn and keeps services discoverable", async ({
   );
   await page
     .locator(".hero-actions")
-    .getByRole("link", { name: "Explore learning" })
+    .getByRole("link", { name: "Explore courses" })
     .click();
   await expect(page).toHaveURL(/\/learn\/$/);
   const nav = page.getByRole("navigation", { name: "Main navigation" });

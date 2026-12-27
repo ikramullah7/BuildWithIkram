@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Learner } from "./learner";
 import { PortalFrame, usePortalResource } from "./portal-resource";
@@ -95,9 +96,15 @@ export function PortalCourse() {
 export function PortalTitle() {
   const router = useRouter();
   const id = useSearchParams().get("id") ?? "";
-  const state = usePortalResource<PortalTitleData>("portal_title", {
-    target: id,
-  });
+  const [signInRequest, setSignInRequest] = useState<PortalTitleData | null>(
+    null,
+  );
+  const accountHref = `/account/?returnTo=${encodeURIComponent(`/learn/title/?id=${id}`)}`;
+  const state = usePortalResource<PortalTitleData>(
+    "portal_title",
+    { target: id },
+    true,
+  );
   return (
     <PortalFrame {...state} retry={state.load}>
       {state.data && (
@@ -109,46 +116,84 @@ export function PortalTitle() {
             <Link href="/dashboard/">Your dashboard</Link>
           </nav>
           <h2>{state.data.title}</h2>
-          <section className="learning-panel">
-            <h3>Lesson video</h3>
-            <p>The player connects to YouTube when this page opens.</p>
-            <iframe
-              title={`${state.data.title} — lesson video`}
-              src={`https://www.youtube-nocookie.com/embed/${state.data.video_id}`}
-              allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
-          </section>
-          <div className="learning-actions">
-            <button
-              className="button"
-              disabled={state.busy || !state.data.question_count}
-              onClick={async () => {
-                const attempt = await state.action<PortalAttempt>(
-                  "portal_start_quiz",
-                  { target: id, retry: false },
-                );
-                if (attempt) router.push(`/learn/assessment/?id=${attempt.id}`);
-              }}
-            >
-              Take the Quiz
-            </button>
-            <button
-              className="button button-secondary"
-              disabled={state.busy || !state.data.challenge_count}
-              onClick={async () => {
-                const assignment = await state.action<PortalPracticeData>(
-                  "portal_start_practice",
-                  { target: id },
-                );
-                if (assignment)
-                  router.push(`/learn/practice/?id=${assignment.id}`);
-              }}
-            >
-              Take the Practical Challenge
-            </button>
+          <div className="lesson-layout">
+            <div className="lesson-content">
+              <section className="learning-panel">
+                <h3>Lesson video</h3>
+                <p>The player connects to YouTube when this page opens.</p>
+                <iframe
+                  title={`${state.data.title} — lesson video`}
+                  src={`https://www.youtube-nocookie.com/embed/${state.data.video_id}`}
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              </section>
+              <div className="learning-actions">
+                <button
+                  className="button"
+                  disabled={state.busy || !state.data.question_count}
+                  onClick={async () => {
+                    if (!state.data?.progress) {
+                      setSignInRequest(state.data);
+                      return;
+                    }
+                    const attempt = await state.action<PortalAttempt>(
+                      "portal_start_quiz",
+                      { target: id, retry: false },
+                    );
+                    if (attempt)
+                      router.push(`/learn/assessment/?id=${attempt.id}`);
+                  }}
+                >
+                  Take the Quiz
+                </button>
+                <button
+                  className="button button-secondary"
+                  disabled={state.busy || !state.data.challenge_count}
+                  onClick={async () => {
+                    if (!state.data?.progress) {
+                      setSignInRequest(state.data);
+                      return;
+                    }
+                    const assignment = await state.action<PortalPracticeData>(
+                      "portal_start_practice",
+                      { target: id },
+                    );
+                    if (assignment)
+                      router.push(`/learn/practice/?id=${assignment.id}`);
+                  }}
+                >
+                  Take the Practical Challenge
+                </button>
+              </div>
+              {signInRequest === state.data && !state.data.progress && (
+                <section
+                  className="learning-panel"
+                  aria-label="Continue learning"
+                >
+                  <p role="status">
+                    Sign in to continue learning so we can save your progress.
+                  </p>
+                  <Link className="button" href={accountHref}>
+                    Sign in / account
+                  </Link>
+                </section>
+              )}
+            </div>
+            <aside className="lesson-progress" aria-label="Lesson requirements">
+              {state.data.progress ? (
+                <TitleProgress progress={state.data.progress} />
+              ) : (
+                <section className="learning-panel">
+                  <h3>Put it into practice</h3>
+                  <p>
+                    Watch the lesson, then take the quiz or try a practical
+                    challenge.
+                  </p>
+                </section>
+              )}
+            </aside>
           </div>
-          <TitleProgress progress={state.data.progress} />
         </>
       )}
     </PortalFrame>

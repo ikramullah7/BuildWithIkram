@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Navigation } from "@/components/navigation";
+import { SiteTheme } from "@/components/site-theme";
 import { Footer } from "@/components/ui";
 import { configuredDomain, preview, site } from "@/config/site";
 import { jsonLd } from "@/lib/seo";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./clear-blue.css";
 const manrope = localFont({
   src: "../assets/fonts/manrope-latin.woff2",
   variable: "--font-manrope",
@@ -41,9 +43,11 @@ export default function RootLayout({
             Editorial preview · Draft content · Not for publication
           </aside>
         )}
-        <Navigation />
-        <main id="main">{children}</main>
-        <Footer />
+        <SiteTheme>
+          <Navigation />
+          <main id="main">{children}</main>
+          <Footer />
+        </SiteTheme>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

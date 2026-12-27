@@ -20,31 +20,6 @@ export function PortalDashboard() {
             )}
           </nav>
           <h2>Your learning progress</h2>
-          <dl className="portal-statistics learning-panel">
-            <div>
-              <dt>Courses started</dt>
-              <dd>{state.data.courses_started}</dd>
-            </div>
-            <div>
-              <dt>Titles attempted</dt>
-              <dd>{state.data.titles_attempted}</dd>
-            </div>
-            <div>
-              <dt>Practical challenges completed</dt>
-              <dd>
-                {state.data.practical_completed} of{" "}
-                {state.data.practical_assigned} assigned
-              </dd>
-            </div>
-            <div>
-              <dt>Practical completion</dt>
-              <dd>{state.data.practical_percentage}%</dd>
-            </div>
-          </dl>
-          <p>
-            Title completion requires a quiz score above 80% and completion of
-            every assigned practical challenge. Practical work is self-assessed.
-          </p>
           {state.data.unavailable_courses > 0 && (
             <p>
               {state.data.unavailable_courses} previously started course(s) are
@@ -64,7 +39,7 @@ export function PortalDashboard() {
           )}
           {state.data.courses.map((course) => (
             <section
-              className="learning-panel"
+              className="learning-panel dashboard-course"
               key={course.id}
               aria-label={`Course progress: ${course.title}`}
             >
@@ -134,6 +109,35 @@ export function PortalDashboard() {
               </ol>
             </section>
           ))}
+          <section className="dashboard-summary" aria-label="Learning summary">
+            <h2>Learning summary</h2>
+            <dl className="portal-statistics learning-panel">
+              <div>
+                <dt>Courses started</dt>
+                <dd>{state.data.courses_started}</dd>
+              </div>
+              <div>
+                <dt>Titles attempted</dt>
+                <dd>{state.data.titles_attempted}</dd>
+              </div>
+              <div>
+                <dt>Practical challenges completed</dt>
+                <dd>
+                  {state.data.practical_completed} of{" "}
+                  {state.data.practical_assigned} assigned
+                </dd>
+              </div>
+              <div>
+                <dt>Practical completion</dt>
+                <dd>{state.data.practical_percentage}%</dd>
+              </div>
+            </dl>
+            <p>
+              Title completion requires a quiz score above 80% and completion of
+              every assigned practical challenge. Practical work is
+              self-assessed.
+            </p>
+          </section>
           <section className="learning-panel">
             <h2>Recent title quizzes</h2>
             {state.data.latest_attempts.length ? (

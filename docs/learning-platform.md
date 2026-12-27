@@ -60,3 +60,9 @@ New title questions and solutions remain in the private schema. Normal startup h
 ## Current title-based learner delivery
 
 The eight learner-portal phases supersede the earlier administrator-only deferral above. See `learner-portal.md` for current rules and `testing.md` for observed gates. Title quizzes use persisted 60–80% sampling, strict scores above 80%, exact multi-answer marking and explicit per-question answer reveal. Persisted three-/four-challenge assignments, self-assessed completion, gated solutions and dashboard progress are implemented alongside legacy lesson functionality. Publishing remains an explicit administrator action.
+
+## Clear Blue design rollout
+
+The owner approved the whole public/learner Clear Blue design after reviewing the homepage. Delivery followed two gates: shared public theme/layout and then learner workspace refinement, each with development, tests, independent review and fixes before advancing. A synchronous route-aware wrapper preserves the original admin design while applying the same public/learner palette to every other route, including statically exported HTML.
+
+Homepage features still read up to three published courses through the existing public catalogue query, and public challenges retain the published-only projection and first-entry-only linking. Learner changes are presentational: catalogue card grouping, lesson video/actions alongside progress, larger native quiz answer rows, course panels before dashboard totals, and focused account/practical layouts. No recommendation, access, score, completion, content-publishing or video-loading policy changed. No migration, runtime Next.js API, middleware, server rendering, external account or production infrastructure change is introduced.

@@ -11,10 +11,7 @@ export const metadata = meta(
 export default function Challenges() {
   return (
     <>
-      <PageIntro
-        label="Put it into practice"
-        title="Build confidence with a small challenge."
-      >
+      <PageIntro title="Build confidence with a small challenge.">
         <p>
           Explore challenges from published courses, then open a lesson to watch
           the video and begin your practice. Your assigned activities and

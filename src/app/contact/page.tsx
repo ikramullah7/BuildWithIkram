@@ -43,10 +43,7 @@ export default function Contact() {
       : undefined;
   return (
     <>
-      <PageIntro
-        label="Start a conversation"
-        title="Which task is slowing your business down?"
-      >
+      <PageIntro title="Which task is slowing your business down?">
         <p>
           Tell me where time is lost, which tools you use and what you would
           like to improve. You don’t need to know which technology is right.

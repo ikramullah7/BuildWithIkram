@@ -17,10 +17,7 @@ export default function EnquiryWorkflow() {
           ]}
         />
       </div>
-      <PageIntro
-        label="Interactive example · Sample data"
-        title="Try the checks behind an enquiry workflow."
-      >
+      <PageIntro title="Try the checks behind an enquiry workflow.">
         <p>
           Run the sample batch, see which enquiries are held back and review a
           draft response. This example uses rules and templates in your browser.

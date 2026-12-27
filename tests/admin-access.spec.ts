@@ -60,6 +60,7 @@ test("signed-out visitors sign in directly on admin without error or retry scree
       exact: true,
     }),
   ).toBeVisible();
+  await expect(page.locator("main .eyebrow")).toHaveCount(0);
   await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Try again", exact: true }),
@@ -271,6 +272,7 @@ test("administrator sign-in and recovery fit and remain accessible at four width
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/admin/");
     await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
+    await expect(page.locator("main .eyebrow")).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
@@ -278,6 +280,7 @@ test("administrator sign-in and recovery fit and remain accessible at four width
     await page
       .getByRole("button", { name: "Forgot password?", exact: true })
       .click();
+    await expect(page.locator("main .eyebrow")).toHaveCount(0);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   }
 });

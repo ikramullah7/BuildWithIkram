@@ -8,7 +8,7 @@ export const metadata = {
 export default function Page() {
   return (
     <>
-      <PageIntro label="Learn" title={"Put learning into practice"}>
+      <PageIntro title={"Put learning into practice"}>
         <p>
           Follow the instructions, confirm your practical steps and check your
           understanding.
