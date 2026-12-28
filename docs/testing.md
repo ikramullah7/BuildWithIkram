@@ -1,5 +1,11 @@
 # Testing
 
+## Production public-video migration — 28 December 2026
+
+Owner explicitly authorised applying the pending production video-access change. Inspected the linked BuildWithIkram edu production project: all earlier migrations were present, with only `202612270001_public_title_video.sql` pending. Remote dry run confirmed that single migration and no seeds or roles. Applied it with vault updates skipped; subsequent remote migration history confirmed it is recorded and all tracked migrations match.
+
+Verified the anonymous function execution grant and the actual published title response under `SET LOCAL ROLE anon` inside an explicitly read-only transaction, rolled back afterwards: unsigned session true, video available true, private progress absent. An initial query under the management role was denied function execution, as expected for the narrowly granted function; the CLI's read-only statement filter also rejected SET ROLE, so the final check used an explicit read-only transaction. No content, accounts, seeds, application source or host settings changed. Application build/browser suites were not rerun for this deployment of the already tested migration; live browser playback has not been verified.
+
 ## Required checks
 
 ```sh

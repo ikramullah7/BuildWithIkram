@@ -62,7 +62,7 @@ export default function Home() {
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}>Practical learning with Ikram</p>
             <h1 id="home-heading">
-              Build practical skills, one course at a time.
+              Build practical skills, one step at a time.
             </h1>
             <p className={styles.intro}>
               Follow my video lessons, put what you learn into practice, and
