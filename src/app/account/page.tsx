@@ -8,11 +8,7 @@ export const metadata = {
 export default function AccountPage() {
   return (
     <>
-      <PageIntro title="Your place to keep learning">
-        <p>
-          Sign in to save your practical steps and quiz results across devices.
-        </p>
-      </PageIntro>
+      <PageIntro title="Your place to keep learning">{null}</PageIntro>
       <section className="container section">
         <Suspense fallback={<p role="status">Loading account…</p>}>
           <Account />

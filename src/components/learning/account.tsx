@@ -1,12 +1,65 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { learningClient, rpc } from "@/lib/learning/client";
+import styles from "./account.module.css";
 
 type Mode = "signin" | "register" | "recover" | "password";
-export function Account() {
+
+function PasswordField({ mode }: { mode: Exclude<Mode, "recover"> }) {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className={styles.passwordField}>
+      <label htmlFor={id}>Password</label>
+      <div className={styles.passwordControl}>
+        <input
+          id={id}
+          name="password"
+          type={visible ? "text" : "password"}
+          required
+          minLength={8}
+          maxLength={128}
+          autoComplete={mode === "signin" ? "current-password" : "new-password"}
+          className={mode === "register" ? styles.passwordInput : undefined}
+        />
+        {mode === "register" && (
+          <button
+            type="button"
+            className={styles.passwordToggle}
+            aria-label={visible ? "Hide password" : "Show password"}
+            aria-controls={id}
+            onClick={() => setVisible((shown) => !shown)}
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+              <circle cx="12" cy="12" r="3" />
+              {visible && <path d="m3 3 18 18" />}
+            </svg>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function Account({
+  view = "account",
+}: {
+  view?: "account" | "deletion";
+}) {
   const returnTo = useSearchParams().get("returnTo");
   const learningReturn =
     returnTo &&
@@ -144,6 +197,68 @@ export function Account() {
         instructions are in the repository.
       </p>
     );
+  if (view === "deletion")
+    return (
+      <div className="learning-panel">
+        {message && <p role="status">{message}</p>}
+        {error && <p role="alert">{error}</p>}
+        {!user ? (
+          <p>Sign in to your account before requesting deletion.</p>
+        ) : role?.userId !== user.id ? (
+          <p role="status">Checking account options…</p>
+        ) : role.admin === null ? (
+          <p role="status">
+            Unable to load account options. Reload to try again.
+          </p>
+        ) : role.admin ? (
+          <p>Administrator accounts cannot request deletion here.</p>
+        ) : (
+          <>
+            <p>Signed in as {user.email}.</p>
+            <p>
+              An administrator will review your request and arrange deletion.
+              This action does not immediately delete your account.
+            </p>
+            <label>
+              <input
+                type="checkbox"
+                checked={confirmDelete}
+                onChange={(e) => setConfirmDelete(e.target.checked)}
+              />{" "}
+              I want to request deletion of my account and learning records.
+            </label>
+            <button
+              className="button button-secondary"
+              disabled={busy || !confirmDelete}
+              onClick={async () => {
+                setBusy(true);
+                setError("");
+                try {
+                  await rpc("request_account_deletion");
+                  setMessage("Your deletion request has been saved.");
+                  setConfirmDelete(false);
+                } catch (e) {
+                  setError(
+                    e instanceof Error
+                      ? e.message
+                      : "Request failed. Try again.",
+                  );
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Request deletion
+            </button>
+          </>
+        )}
+        <p className="learning-actions">
+          <Link className="text-link" href="/account/">
+            {user ? "Back to your account" : "Sign in"}
+          </Link>
+        </p>
+      </div>
+    );
   return (
     <div className="learning-panel">
       {message && <p role="status">{message}</p>}
@@ -198,44 +313,11 @@ export function Account() {
             Sign out
           </button>
           {role?.userId === user.id && role.admin === false && (
-            <>
-              <h3>Request account deletion</h3>
-              <p>
-                An administrator will review your request and arrange deletion.
-                This action does not immediately delete your account.
-              </p>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={confirmDelete}
-                  onChange={(e) => setConfirmDelete(e.target.checked)}
-                />{" "}
-                I want to request deletion of my account and learning records.
-              </label>
-              <button
-                className="button button-secondary"
-                disabled={busy || !confirmDelete}
-                onClick={async () => {
-                  setBusy(true);
-                  setError("");
-                  try {
-                    await rpc("request_account_deletion");
-                    setMessage("Your deletion request has been saved.");
-                    setConfirmDelete(false);
-                  } catch (e) {
-                    setError(
-                      e instanceof Error
-                        ? e.message
-                        : "Request failed. Try again.",
-                    );
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-              >
-                Request deletion
-              </button>
-            </>
+            <p>
+              <Link className="text-link" href="/account/delete/">
+                Request account deletion
+              </Link>
+            </p>
           )}
         </>
       ) : (
@@ -262,21 +344,7 @@ export function Account() {
                 />
               </label>
             )}
-            {mode !== "recover" && (
-              <label>
-                Password
-                <input
-                  name="password"
-                  type="password"
-                  required
-                  minLength={8}
-                  maxLength={128}
-                  autoComplete={
-                    mode === "signin" ? "current-password" : "new-password"
-                  }
-                />
-              </label>
-            )}
+            {mode !== "recover" && <PasswordField key={mode} mode={mode} />}
             <button className="button" disabled={busy}>
               {busy
                 ? "Please wait…"

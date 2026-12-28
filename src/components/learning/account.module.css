@@ -1,0 +1,38 @@
+.passwordField {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.passwordControl {
+  position: relative;
+}
+
+.passwordField .passwordControl .passwordInput {
+  padding-right: 56px;
+}
+
+.passwordToggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.passwordToggle:hover {
+  background: #eff5ff;
+  color: #2457e6;
+}
+
+.passwordToggle:focus-visible {
+  outline: 2px solid #2457e6;
+  outline-offset: -2px;
+}

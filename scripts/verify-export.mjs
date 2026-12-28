@@ -43,6 +43,7 @@ for (const route of [
   "learn/quiz",
   "dashboard",
   "account",
+  "account/delete",
   "admin",
   "solutions",
   "results-as-a-service",

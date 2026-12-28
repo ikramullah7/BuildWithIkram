@@ -1,5 +1,21 @@
 # Testing
 
+## Registration show/hide password — 28 December 2026
+
+Added an eye button inside the Create an account password field. Its accessible name switches between Show password and Hide password, it supports native keyboard activation and it cannot submit the form. Toggling preserves the value. Changing account modes remounts the field masked and empty; required length validation and new-password autocomplete remain. Styles reserve input space for a 44px button with a visible focus outline.
+
+Independent source review found no blocker. `npm run check` passed lint and strict TypeScript; the production build passed with draft exclusion. The new browser regression passed keyboard Enter/Space, value retention, repeated show/hide, four-width axe/reflow, mode reset and zero Auth submissions. Microsoft Playwright MCP separately observed revealed text and reserved icon padding at 375, 768, 1280 and 1440px without horizontal overflow; captured and inspected mobile/desktop registration screenshots using a synthetic password. No real registration or email was sent during the visual check.
+
+`npm test` passed 125 production browser tests with three intentional editorial-preview skips. The separate local editorial preview build and all three editorial browser cases passed; the final production rebuild passed with drafts excluded. Formatting and `git diff --check` passed. No deployment or remote push occurred.
+
+## Account page cleanup and separate deletion page — 28 December 2026
+
+Removed the requested sign-in introduction sentence. Replaced the inline learner deletion form with a link to the static `/account/delete/` page, which retains explicit confirmation and the existing administrator-reviewed request function. Signed-out users are directed to sign in; administrators cannot use the learner form. The new route has noindex/nofollow metadata, stays out of the sitemap and inherits the bounded account/learner theme. No database migration or hosted change was needed.
+
+Independent source review and follow-up review found no blocker. Initial source checks caught the shared introduction's required children prop; supplied null children. The initial browser run caught an ambiguous alert selector in the new failure regression; scoped it to main. Final lint/strict TypeScript and production static export passed, including the new route and draft exclusion. Local editorial preview build and all three editorial browser cases passed, followed by a production rebuild. Microsoft Playwright MCP observed the account link and new page at 375, 768, 1280 and 1440px without horizontal overflow, confirmed the final account theme and captured the rendered pages. Inspected mobile/desktop screenshots; screenshot review prompted existing account theme/return-link spacing on the new route.
+
+Final `npm test` passed 124 production browser cases with three intentional editorial-preview skips, including actual local deletion requests, confirmation gating, failure retention, cross-tab sign-out, administrator exclusion, metadata and four-width axe/reflow. `git diff --check` passed. No deployment or remote push occurred.
+
 ## Pipeline homepage assertion fix — 28 December 2026
 
 The pipeline failure was a stale headline assertion in `tests/learning-home.spec.ts`: it expected “Build practical skills, one course at a time.” while the homepage renders “Build practical skills, one step at a time.” Updated the exact expectation to match the current homepage copy, retaining course-link, published-challenge, four-width reflow and accessibility assertions. No application source changed.

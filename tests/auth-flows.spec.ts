@@ -51,7 +51,15 @@ test("registration verifies via local email and password recovery changes the pa
       "Check your email to verify your account before signing in.",
     ),
   ).toBeVisible();
-  await page.goto(await emailLink(request, email));
+  const confirmationLink = await emailLink(request, email);
+  const callback = new URL("/account/", page.url()).href;
+  expect(new URL(confirmationLink).searchParams.get("redirect_to")).toBe(
+    callback,
+  );
+  await page.goto(confirmationLink);
+  await expect(page).toHaveURL(
+    (url) => `${url.origin}${url.pathname}` === callback,
+  );
   await expect(page.getByText(`Signed in as ${email}.`)).toBeVisible();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   // Remove captured verification email so recovery lookup cannot select it.
@@ -64,7 +72,12 @@ test("registration verifies via local email and password recovery changes the pa
   await expect(
     page.getByText("If an account exists, a recovery email will arrive."),
   ).toBeVisible();
-  await page.goto(await emailLink(request, email));
+  const recoveryLink = await emailLink(request, email);
+  expect(new URL(recoveryLink).searchParams.get("redirect_to")).toBe(callback);
+  await page.goto(recoveryLink);
+  await expect(page).toHaveURL(
+    (url) => `${url.origin}${url.pathname}` === callback,
+  );
   await expect(
     page.getByRole("heading", { name: "Set a new password" }),
   ).toBeVisible();
