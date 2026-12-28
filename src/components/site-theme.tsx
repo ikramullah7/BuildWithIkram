@@ -8,14 +8,13 @@ import { usePathname } from "next/navigation";
 export function SiteTheme({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const admin = pathname === "/admin" || pathname.startsWith("/admin/");
+  const account = pathname === "/account" || pathname.startsWith("/account/");
   const learner =
     pathname === "/learn" ||
     pathname.startsWith("/learn/") ||
     pathname === "/dashboard" ||
     pathname === "/dashboard/" ||
-    pathname === "/account" ||
-    pathname === "/account/";
-  const account = pathname === "/account" || pathname === "/account/";
+    account;
   const dashboard = pathname === "/dashboard" || pathname === "/dashboard/";
   return (
     <div

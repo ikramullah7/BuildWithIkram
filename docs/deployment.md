@@ -19,6 +19,25 @@ The optional `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` replaces the public key already 
 
 Before publishing, run `npm ci` and the local `npm run check:full` workflow (which resets local development data). Review the diff and owner-approved content. Commit and push only with explicit authorisation; Cloudflare automatically rebuilds a connected production branch after a push.
 
+## Registration and password recovery redirects
+
+The application requests `${window.location.origin}/account/` for both registration confirmation and password recovery, so the production site requests `https://buildwithikram.co.uk/account/`. Supabase must allow that exact callback; changing the local `supabase/config.jsonc` does not update hosted Auth settings.
+
+In the production Supabase project, open **Authentication → URL Configuration** and verify:
+
+| Setting | Production value |
+| --- | --- |
+| Site URL | `https://buildwithikram.co.uk` |
+| Redirect URLs | Include `https://buildwithikram.co.uk/account/` with its trailing slash |
+
+Keep local callback addresses in the local Supabase configuration. Do not push the whole local configuration to production to repair these two settings: it contains local service and test settings.
+
+Also inspect **Authentication → Email Templates** for confirmation and recovery. Their action links should use `{{ .ConfirmationURL }}`, which verifies the token before redirecting to the allowed callback. Remove any hard-coded localhost action links; a direct link to `{{ .SiteURL }}` alone does not verify the email token.
+
+After an authorised settings change, request a fresh confirmation email using an owner-controlled account and check that verification returns to the HTTPS `/account/` page. Check password recovery separately. Do not reuse or publish token-bearing email URLs. Automated coverage checks production-origin request parameters with mocked Auth responses and verifies real local confirmation/recovery emails; it does not inspect or change hosted settings.
+
+References: [Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls), [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates).
+
 ## Contact delivery
 
 The browser posts directly to Web3Forms. The recipient is determined by the key’s registration, expected to be ikramullah@gmx.co.uk. No mail password is required. The form has validation, a honeypot, duplicate-submit protection and a timeout. Errors preserve the message; uncertain requests are never retried automatically.
