@@ -14,7 +14,7 @@ export default function NotFound() {
         plenty to explore.
       </p>
       <Button href="/">
-        Back to the homepage
+        Back to the homepage 
         <Arrow />
       </Button>
     </section>
