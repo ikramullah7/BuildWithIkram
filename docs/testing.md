@@ -1,5 +1,11 @@
 # Testing
 
+## Pipeline homepage assertion fix — 28 December 2026
+
+The pipeline failure was a stale headline assertion in `tests/learning-home.spec.ts`: it expected “Build practical skills, one course at a time.” while the homepage renders “Build practical skills, one step at a time.” Updated the exact expectation to match the current homepage copy, retaining course-link, published-challenge, four-width reflow and accessibility assertions. No application source changed.
+
+Observed locally: `npm run check` passed lint and strict TypeScript; `npm run build` passed and verified draft exclusion; `npm test` passed 121 production browser tests with three intentional editorial-preview skips, including the previously failing homepage case. `git diff --check` passed. No deployment or remote push occurred.
+
 ## Production public-video migration — 28 December 2026
 
 Owner explicitly authorised applying the pending production video-access change. Inspected the linked BuildWithIkram edu production project: all earlier migrations were present, with only `202612270001_public_title_video.sql` pending. Remote dry run confirmed that single migration and no seeds or roles. Applied it with vault updates skipped; subsequent remote migration history confirmed it is recorded and all tracked migrations match.
