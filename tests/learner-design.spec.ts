@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { signIn } from "./helpers/local";
 import {
   themeId,
   themeTitle,
@@ -72,6 +73,7 @@ test("quiz uses whole answer rows with a visible selected state", async ({
 test("dashboard prioritises course continuation without changing progress values", async ({
   page,
 }) => {
+  await signIn(page, "history@example.test");
   await page.route("**/rest/v1/rpc/portal_dashboard", (r) =>
     r.fulfill({ json: themeDashboard }),
   );

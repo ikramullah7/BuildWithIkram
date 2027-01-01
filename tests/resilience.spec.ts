@@ -132,7 +132,9 @@ test("sign-out in another tab clears private dashboard data", async ({
   await account.goto("/account/");
   await account.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(
-    page.getByText("Your session has ended. Sign in again to continue."),
+    page.getByText(
+      "Sign in to see your progress and pick up where you left off.",
+    ),
   ).toBeVisible();
   await expect(
     page.getByRole("link", {

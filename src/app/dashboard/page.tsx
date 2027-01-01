@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { PageIntro } from "@/components/ui";
 import { PortalDashboard } from "@/components/learning/portal-dashboard";
 export const metadata = {
   title: "Learning dashboard",
@@ -7,15 +6,8 @@ export const metadata = {
 };
 export default function Page() {
   return (
-    <>
-      <PageIntro title="Keep building your understanding">
-        <p>Your courses, practical milestones and saved quiz results.</p>
-      </PageIntro>
-      <section className="container section">
-        <Suspense fallback={<p role="status">Loading your saved progress…</p>}>
-          <PortalDashboard />
-        </Suspense>
-      </section>
-    </>
+    <Suspense fallback={<p role="status">Checking your session…</p>}>
+      <PortalDashboard />
+    </Suspense>
   );
 }

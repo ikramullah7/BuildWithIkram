@@ -79,7 +79,7 @@ test("account recovery and registration forms have accessible controls", async (
   await expect(page.getByLabel("Password", { exact: true })).toHaveCount(0);
 });
 
-test("registration password can be shown and hidden without submitting or losing its value", async ({
+test("sign-in and registration passwords can be shown and hidden without submitting or losing their value", async ({
   page,
 }) => {
   let authSubmissions = 0;
@@ -88,6 +88,18 @@ test("registration password can be shown and hidden without submitting or losing
     await route.fulfill({ json: {} });
   });
   await page.goto("/account/");
+  const signInPassword = page.getByLabel("Password", { exact: true });
+  await signInPassword.fill("Synthetic-password-123!");
+  const signInToggle = page.getByRole("button", {
+    name: "Show password",
+    exact: true,
+  });
+  await signInToggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(signInPassword).toHaveAttribute("type", "text");
+  await expect(signInPassword).toHaveValue("Synthetic-password-123!");
+  await page.keyboard.press("Space");
+  await expect(signInPassword).toHaveAttribute("type", "password");
   await page
     .getByRole("button", { name: "Create an account", exact: true })
     .click();

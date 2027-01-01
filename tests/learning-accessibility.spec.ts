@@ -100,6 +100,13 @@ test("safe Markdown, automatic mocked video loading and mobile keyboard practica
     await page.keyboard.press("Tab");
     await page.keyboard.type("Local-demo-123!");
     await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("button", { name: "Show password", exact: true }),
+    ).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("button", { name: "Sign in", exact: true }),
+    ).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.getByText(`Signed in as ${email}.`)).toBeVisible();
     let videoRequests = 0;

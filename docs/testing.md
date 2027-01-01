@@ -1,5 +1,43 @@
 # Testing
 
+## Password visibility on sign-in and password reset — 1 January 2027
+
+The existing eye control had been limited to registration. Enabled the same shared PasswordField control and reserved input padding for account/dashboard sign-in and new-password entry too. The native button retains accessible Show password/Hide password names, keyboard activation, value preservation and masked defaults when changing modes.
+
+Source check and production static build passed. Independent review found no blocker. Extended browser coverage exercises dashboard visibility, account sign-in Enter/Space without Auth submission and the actual local password-recovery form. Microsoft Playwright MCP exercised show/hide on Account and Dashboard at 375, 768, 1280 and 1440px without horizontal overflow; inspected the account screenshot with the eye control visible.
+
+Full regression returned 124 passes, three intentional preview skips and two failures. Updated the keyboard journey to account for the new eye button between password and Sign in. The other failure reported duplicate synthetic course landmark names during the parallel dashboard test; its focused rerun passed without application changes. All six accessibility/dashboard tests passed on recheck. No deployment or remote push occurred.
+
+Final source check, local editorial preview build and editorial browser checks passed. Final production rebuild passed with draft exclusion; `git diff --check` passed.
+
+## Dashboard introduction reflects sign-in state — 1 January 2027
+
+Replaced the generic encouragement with “Learning dashboard”. Signed-out visitors see “Sign in to see your progress and pick up where you left off.” directly beneath it; authenticated visitors see the existing courses/progress summary instead. The pending session state shows neither subtitle. Removed the duplicate sign-in explanation from the account form. The dashboard owns its introduction and section so both update with the same session state.
+
+Lint/strict TypeScript and production export passed. An initial sandboxed test invocation could not connect to local PostgreSQL (EPERM); rerunning with local-service access passed all 126 production browser tests with three intentional preview skips. Regression checks cover the heading, signed-out copy, missing authenticated summary before login and replacement subtitle after login. Independent review found no blocker. Microsoft Playwright MCP observed the final signed-out copy at 375, 768, 1280 and 1440px without horizontal overflow; inspected the rendered desktop screenshot. No deployment or remote push occurred.
+
+The local editorial preview build and all three editorial browser checks passed. Final production rebuild passed with drafts excluded. `git diff --check` passed.
+
+## Signed-out dashboard sign-in form — 1 January 2027
+
+Dashboard now checks the Supabase session before mounting progress requests. Signed-out visitors see the existing email/password account form inside a bounded responsive panel, with “Sign in to continue and see your progress in your dashboard.” Registration and password recovery remain available. Successful sign-in reveals saved progress on the same route; sign-out unmounts private progress and returns the form. No database or permission changes.
+
+Lint/strict TypeScript and the production static build passed with drafts excluded. Independent peer review and follow-up review found no blockers. Microsoft Playwright MCP checked the actual exported signed-out dashboard at 375, 768, 1280 and 1440px without horizontal overflow; captured all four sizes and inspected mobile/desktop screenshots. New browser coverage passed four-width axe/reflow, neutral signed-out state, incorrect credentials with email retention, successful inline sign-in and saved progress. Cross-tab sign-out coverage also passed.
+
+Full `npm test` returned 125 passes, three intentional editorial-preview skips and one existing mocked dashboard layout test that lacked the newly required session. Updated it to sign in before supplying synthetic progress; all five learner-design tests then passed, retaining layout, progress-value and accessibility assertions. No deployment or remote push occurred.
+
+The separate local editorial preview build and editorial browser checks passed. Final production rebuild passed and verified draft exclusion again; `git diff --check` passed.
+
+## Header Dashboard link and Business text colour — 1 January 2027
+
+Added Dashboard immediately after Learn in the shared desktop/mobile navigation. Removed the Business-specific muted-grey override so its text uses the same navy as the other public navigation links; hover and current-page blue remain.
+
+`npm run check` and `npm run build` passed, including static export verification and draft exclusion. `npm test` could not start its browser suite because local Supabase PostgreSQL at 127.0.0.1:54322 refused the connection. Running the public site suite directly gave 20 passes, three intentional editorial-preview skips and three failures on Home, Learn and Challenges caused by connection-refused console errors from unavailable local learning services. Mobile keyboard/Escape navigation, all four responsive cases and the Business page metadata/link/accessibility case passed.
+
+Microsoft Playwright MCP checked the production export at 375, 768, 900, 1280 and 1440px: correct six-link ordering, matching navy link colours and no horizontal overflow. Captured those widths and inspected the desktop header screenshot. Clicking Dashboard reached its route with the correct active link; Business retained its blue active state. No deployment or remote push occurred.
+
+After the owner started Colima, Docker responded and both local Supabase API/database ports accepted connections. Repeated `npm test`: 124 passed, three intentional preview skips and one stale navigation expectation that omitted Dashboard. Updated that expectation to the requested menu order, then reran both dashboard tests successfully (two passed). The earlier connection-refused public-page cases all passed in the full run. No application change was needed to restore the local connection.
+
 ## Registration show/hide password — 28 December 2026
 
 Added an eye button inside the Create an account password field. Its accessible name switches between Show password and Hide password, it supports native keyboard activation and it cannot submit the form. Toggling preserves the value. Changing account modes remounts the field masked and empty; required length validation and new-password autocomplete remain. Styles reserve input space for a 44px button with a visible focus outline.
