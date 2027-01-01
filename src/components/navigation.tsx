@@ -7,6 +7,7 @@ import { Mark } from "./icons";
 import { learningClient } from "@/lib/learning/client";
 const links = [
   ["/learn/", "Learn"],
+  ["/dashboard/", "Dashboard"],
   ["/challenges/", "Challenges"],
   ["/projects/", "Projects"],
   ["/business/", "Business"],

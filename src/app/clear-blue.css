@@ -26,9 +26,6 @@ body:has(.clear-blue-site) {
   font-size: 14px;
   gap: 27px;
 }
-.clear-blue-site .navigation a[href="/business/"] {
-  color: #526078;
-}
 .clear-blue-site .navigation a:hover,
 .clear-blue-site .navigation a[aria-current="page"] {
   color: #2457e6;
@@ -762,6 +759,10 @@ body:has(.clear-blue-site) {
   padding: 12px 16px;
   font-size: 14px;
   line-height: 1.7;
+}
+.clear-blue-site .dashboard-signin {
+  max-width: 520px;
+  margin-inline: auto;
 }
 .account-site .page-intro {
   max-width: 760px;

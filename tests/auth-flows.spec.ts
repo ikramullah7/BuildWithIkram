@@ -84,6 +84,20 @@ test("registration verifies via local email and password recovery changes the pa
   await page
     .getByLabel("Password", { exact: true })
     .fill("Local-recovered-123!");
+  await page
+    .getByRole("button", { name: "Show password", exact: true })
+    .click();
+  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute(
+    "type",
+    "text",
+  );
+  await page
+    .getByRole("button", { name: "Hide password", exact: true })
+    .click();
+  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute(
+    "type",
+    "password",
+  );
   await page.getByRole("button", { name: "Update password" }).click();
   await expect(page.getByText("Password updated.")).toBeVisible();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();

@@ -1,10 +1,48 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { learningClient } from "@/lib/learning/client";
+import { Account } from "./account";
+import { PageIntro } from "@/components/ui";
 import type { PortalDashboardData } from "@/lib/learning/portal-types";
 import { PortalFrame, usePortalResource } from "./portal-resource";
 import { Dashboard as LegacyDashboard } from "./dashboard";
 const date = (value: string) => new Date(value).toLocaleString("en-GB");
 export function PortalDashboard() {
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  useEffect(() => {
+    const client = learningClient();
+    if (!client) return;
+    const { data } = client.auth.onAuthStateChange((_event, session) => {
+      setSignedIn(Boolean(session?.user));
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+  const signedOut = !learningClient() || signedIn === false;
+  return (
+    <>
+      <PageIntro title="Learning dashboard">
+        {signedOut ? (
+          <p>Sign in to see your progress and pick up where you left off.</p>
+        ) : signedIn ? (
+          <p>Your courses, practical milestones and saved quiz results.</p>
+        ) : null}
+      </PageIntro>
+      <section className="container section">
+        {signedOut ? (
+          <div className="dashboard-signin">
+            <Account />
+          </div>
+        ) : signedIn === null ? (
+          <p role="status">Checking your session…</p>
+        ) : (
+          <SignedInDashboard />
+        )}
+      </section>
+    </>
+  );
+}
+function SignedInDashboard() {
   const state = usePortalResource<PortalDashboardData>("portal_dashboard", {});
   if (state.data?.legacy_courses && state.data.courses_started === 0)
     return <LegacyDashboard />;
